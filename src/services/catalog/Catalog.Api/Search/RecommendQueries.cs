@@ -3,7 +3,7 @@ using Catalog.Api.Domains.Products;
 namespace Catalog.Api.Search;
 
 // 028 Dilim-4: kişisel öneri ham-SQL. Verilen TASTE vektörüyle `product_embedding` kNN (026 deseni) +
-// hard filtre (satılabilir: fiyat>0 ∧ stok>0) + `DISTINCT ON WorkKey` (eser başına 1, çeşitlilik) →
+// hard filtre (satılabilir: fiyat>0 ∧ stok>0); 030: WorkKey öldü → tekilleştirme ürün-başına (varyantla Faz 2) →
 // mesafe sırası. Taste BOŞ (cold-start/sinyal yok) → **küratörlü**: satılabilir, popülerlik sıralı
 // (018 browse ruhu). Taste vektör ScoutAgent'tan arg olarak gelir (Personalization taste; m2m yok).
 public sealed class RecommendQueries(NpgsqlDataSource dataSource, IQuerySession session) : IScopedDependency
@@ -28,18 +28,18 @@ public sealed class RecommendQueries(NpgsqlDataSource dataSource, IQuerySession 
         return ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
     }
 
-    // kNN: $1=taste vektör, $2=limit. DISTINCT ON WorkKey (çeşitlilik) → mesafe artan.
+    // kNN: $1=taste vektör, $2=limit. 030: WorkKey dedup kalktı (ürün zaten tekil).
     private static string KnnSql(int _) =>
-        $"WITH scored AS (SELECT p.id, (e.embedding <=> $1::vector) AS dist, p.data->>'WorkKey' AS workkey " +
+        $"WITH scored AS (SELECT p.id, (e.embedding <=> $1::vector) AS dist, p.id AS dedup " +
         $"FROM {EmbeddingTable} e JOIN {ProductTable} p ON p.id = e.product_id WHERE {Salable}), " +
-        "ranked AS (SELECT DISTINCT ON (workkey) id, dist FROM scored ORDER BY workkey, dist ASC) " +
+        "ranked AS (SELECT DISTINCT ON (dedup) id, dist FROM scored ORDER BY dedup, dist ASC) " +
         "SELECT id FROM ranked ORDER BY dist ASC LIMIT $2";
 
     // Küratörlü (cold): satılabilir, popülerlik sıralı, eser başına 1. $1=limit.
     private static string CuratedSql(int _) =>
-        $"WITH s AS (SELECT p.id, p.data->>'WorkKey' AS workkey, COALESCE((p.data->>'PurchaseCount')::int,0) AS pop " +
+        $"WITH s AS (SELECT p.id, p.id AS dedup, COALESCE((p.data->>'PurchaseCount')::int,0) AS pop " +
         $"FROM {ProductTable} p WHERE {Salable}), " +
-        "ranked AS (SELECT DISTINCT ON (workkey) id, pop FROM s ORDER BY workkey, pop DESC) " +
+        "ranked AS (SELECT DISTINCT ON (dedup) id, pop FROM s ORDER BY dedup, pop DESC) " +
         "SELECT id FROM ranked ORDER BY pop DESC LIMIT $1";
 
     private async Task<IReadOnlyList<Guid>> ReadIdsAsync(string sql, CancellationToken ct, params object[] args)

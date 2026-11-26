@@ -27,5 +27,5 @@ public record Money
     public static Money Zero(string currency = "TRY") => new() { Amount = 0, Currency = currency };
 }
 
-// 021: BookTag (009 etiket VO) SÖKÜLDÜ — kaynak Excel "Etiketler" kolonu v11'de yok; keşif ekseni
-// kapalı-sözlük taksonomiye (Genre/Moods/AudienceLevel/Themes — BookTaxonomy) devredildi.
+// 021: BookTag (009 etiket VO) SÖKÜLDÜ. 030: taksonomi de söküldü — keşif ekseni şema-kanonik
+// facet sözlüğüne (Product.Facets: key→values; ProductType şemasına snap) devredildi.

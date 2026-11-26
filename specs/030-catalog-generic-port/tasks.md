@@ -7,12 +7,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Feature branch aç: `git checkout -b 030-catalog-generic-port` (master'a doğrudan yazılmaz); başlangıç `dotnet build && dotnet test` yeşil kanıtı.
+- [X] T001 Feature branch aç: `git checkout -b 030-catalog-generic-port` (master'a doğrudan yazılmaz); başlangıç `dotnet build && dotnet test` yeşil kanıtı.
 
 ## Phase 2: Foundational — yeni aggregate'ler (additive, mevcut koda dokunmaz)
 
-- [ ] T002 ProductType + AttributeDefinition portu: önce testler `tests/Catalog.Api.Tests/ProductTypeTests.cs` (lab `ProductTypeTests` uyarlanır: Create/AddAttribute-dup/Find-CI/Accepts/Canonicalize/alias/çoklu-değer — adlar `Method_Condition_Outcome`); FAIL; sonra `src/services/catalog/Catalog.Api/Domains/ProductTypes/ProductType.cs` (lab'dan; namespace `Catalog.Api.Domains.ProductTypes`, `Common.Results.ResultDomain`, kodlar `CatalogResourceConstants`a: `ProductTypeNameRequired`/`AttributeDefinitionKeyRequired`/`AttributeDefinitionDuplicate`/`AliasTargetNotInVocabulary`); PASS + commit.
-- [ ] T003 [P] Brand + Category portu: önce testler `tests/Catalog.Api.Tests/BrandTests.cs` + `CategoryTests.cs` (lab testleri uyarlanır; Category self-parent guard); FAIL; sonra `Domains/Brands/Brand.cs` + `Domains/Categories/Category.cs` (lab'dan; kodlar `BrandNameRequired`/`CategoryNameRequired`/`CategorySelfParent`); PASS + commit. (Eski tek-leaf Category varsa bu task'ta DEĞİL — T005 dalgasında sökülür.)
+- [X] T002 ProductType + AttributeDefinition portu: önce testler `tests/Catalog.Api.Tests/ProductTypeTests.cs` (lab `ProductTypeTests` uyarlanır: Create/AddAttribute-dup/Find-CI/Accepts/Canonicalize/alias/çoklu-değer — adlar `Method_Condition_Outcome`); FAIL; sonra `src/services/catalog/Catalog.Api/Domains/ProductTypes/ProductType.cs` (lab'dan; namespace `Catalog.Api.Domains.ProductTypes`, `Common.Results.ResultDomain`, kodlar `CatalogResourceConstants`a: `ProductTypeNameRequired`/`AttributeDefinitionKeyRequired`/`AttributeDefinitionDuplicate`/`AliasTargetNotInVocabulary`); PASS + commit.
+- [X] T003 [P] Brand + Category portu: önce testler `tests/Catalog.Api.Tests/BrandTests.cs` + `CategoryTests.cs` (lab testleri uyarlanır; Category self-parent guard); FAIL; sonra `Domains/Brands/Brand.cs` + `Domains/Categories/Category.cs` (lab'dan; kodlar `BrandNameRequired`/`CategoryNameRequired`/`CategorySelfParent`); PASS + commit. (Eski tek-leaf Category varsa bu task'ta DEĞİL — T005 dalgasında sökülür.)
 
 ## Phase 3: US1 — Product generikleşir + kitap-DNA silinir (P1) 🎯 çekirdek dalga
 

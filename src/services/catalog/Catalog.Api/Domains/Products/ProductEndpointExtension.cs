@@ -1,8 +1,9 @@
 namespace Catalog.Api.Domains.Products;
 
-// 011: arama yüzeyi. Müşteri uçları ANONİM (keşif login istemez, FR-013) — gateway /api/catalog/**;
-// admin embedding ingest X-Admin-Api-Key korumalı — gateway /api/admin/catalog/**. Arama uçları
-// SONUÇ YOKSA 200 + boş liste döner (NotFound=404 keşif UX'ini bozar; boş sorgu hata değil, FR-003).
+// 011: arama yüzeyi. Müşteri uçları ANONİM (keşif login istemez) — gateway /api/catalog/**. Arama uçları
+// SONUÇ YOKSA 200 + boş liste döner. 030 GENERİK: taksonomi parametre ADLARI korunur (genre/mood/
+// audienceLevel/theme — React kırılmaz) ama içeride şema-kanonik facet sözlüğüne dolar; kitap-özel
+// parametreler (binding/minPageCount/maxPageCount) KALKTI.
 public static class ProductEndpointExtension
 {
 
@@ -20,18 +21,15 @@ public static class ProductEndpointExtension
     {
         var search = app.MapGroup("/api/catalog/products").WithTags("CatalogSearch");
 
-        // GET /api/catalog/products/search — TEK birleşik yol (018; mode KALKTI). Metin + tüm filtre/
-        // sort/sayfalama tek SearchRequest'e dolar → ProductSearchQueries.SearchAsync. Boş sorgu +
-        // filtre-only + browse aynı uç. Anonim; sonuç yoksa 200 + boş liste.
+        // GET /api/catalog/products/search — TEK birleşik yol (018). 030: facet'ler şemaya karşı
+        // doğrulanıp kanonikleşir; sözlük-dışı 400 (sessizce boş değil).
         search.MapGet("/search", async (
             [FromQuery] string? q,
             [FromQuery] string? publisher,
             [FromQuery] string? excludePublisher,
-            [FromQuery] int? binding,
+            [FromQuery] string? author,
             [FromQuery] decimal? minPrice,
             [FromQuery] decimal? maxPrice,
-            [FromQuery] int? minPageCount,
-            [FromQuery] int? maxPageCount,
             [FromQuery] string[]? genre,
             [FromQuery] string[]? mood,
             [FromQuery] string[]? audienceLevel,
@@ -39,33 +37,52 @@ public static class ProductEndpointExtension
             [FromQuery] bool? onlySalable,
             [FromQuery] bool? onlyDiscounted,
             [FromQuery] bool? onlyInStock,
+            [FromQuery] Guid? categoryId,
             [FromQuery] string? sort,
             [FromQuery] int? page,
             [FromQuery] int? pageSize,
             IMessageBus bus,
+            IQuerySession session,
             CancellationToken ct) =>
         {
-            // 021: sözlük-dışı facet değeri reddedilir (FR-014) — anlaşılır 400 (filtre sessizce boş değil).
-            if (TaxonomyFacetValidator.FirstInvalid(genre, mood, audienceLevel, theme) is { } invalid)
-                return Results.BadRequest(new { error = "CATALOG_TAXONOMY_VALUE_INVALID", value = invalid });
+            // Eski taksonomi parametre adları → şema facet key'leri (BOOK tohumuyla aynı sözleşme).
+            var requested = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+            void Add(string key, string[]? values)
+            {
+                if (values is { Length: > 0 }) requested[key] = values;
+            }
+            Add("genre", genre);
+            Add("mood", mood);
+            Add("audience", audienceLevel);
+            Add("theme", theme);
 
-            // 014 US4 (F1): UserSearched yayını burada DEĞİL → tek kaynak ScoutAgent search_books. Saf okuma.
+            IReadOnlyDictionary<string, IReadOnlyList<string>>? facets = null;
+            if (requested.Count > 0)
+            {
+                var types = await session.Query<ProductTypes.ProductType>().ToListAsync(ct);
+                var validation = Search.SchemaFacetValidation.Validate(types, requested);
+                if (!validation.IsValid)
+                    return Results.BadRequest(new
+                    {
+                        error = CatalogResourceConstants.FACET_VALUE_NOT_ALLOWED,
+                        key = validation.InvalidKey,
+                        value = validation.InvalidValue,
+                    });
+                facets = validation.Canonical;
+            }
+
             var request = new SearchRequest(
                 Text: q,
                 Publisher: publisher,
                 ExcludePublisher: excludePublisher,
+                Author: author,
                 PriceMin: minPrice,
                 PriceMax: maxPrice,
-                PageMin: minPageCount,
-                PageMax: maxPageCount,
-                Binding: binding is { } b ? (BindingType)b : null,
                 OnlySalable: onlySalable ?? false,
                 OnlyDiscounted: onlyDiscounted ?? false,
-                Genres: genre,
-                Moods: mood,
-                AudienceLevels: audienceLevel,
-                Themes: theme,
+                Facets: facets,
                 OnlyInStock: onlyInStock ?? false,
+                CategoryId: categoryId,
                 Sort: ParseSort(sort),
                 Page: page is { } p && p > 0 ? p : 1,
                 PageSize: SearchParameters.NormalizeLimit(pageSize));
@@ -75,9 +92,8 @@ public static class ProductEndpointExtension
             return Results.Ok(result.Data ?? new SearchProducts.Response());
         });
 
-        // 015: GET /api/catalog/products/{isbn} — tek kitap detayı (anonim; React detay sayfası çağırır).
-        // URL /kitap/{slug}-{isbn}; React sondaki ISBN'i ayıklar. Lookup ISBN (Gtin unique). GetBook
-        // query'si paylaşılır (MCP tool'u + bu REST aynı künye mantığını kullanır). Bulunamazsa 404.
+        // 015: GET /api/catalog/products/{isbn} — tek ürün detayı (anonim; React detay sayfası çağırır).
+        // Lookup Gtin (unique). Bulunamazsa 404.
         search.MapGet("/{isbn}", async (string isbn, IMessageBus bus, CancellationToken ct) =>
         {
             var result = await bus.InvokeAsync<FeatureObjectResultModel<Features.Queries.GetBook.Response>>(

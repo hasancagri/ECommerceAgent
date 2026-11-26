@@ -90,10 +90,6 @@ builder.Services.AddOptions<Catalog.Api.Search.CatalogEmbeddingOptions>()
 builder.Services.AddSingleton(sp =>
     sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Catalog.Api.Search.CatalogEmbeddingOptions>>().Value);
 
-// 004 (durum-güdümlü import): worker ImportJob tablosunu yoklar — Queued=dry-run, Confirmed=yazım.
-// Mesaj/kuyruk tetiği YOK (kullanıcı kararı); Wolverine keşfiyle ilgisiz, düz hosted service.
-builder.Services.AddHostedService<Catalog.Api.Process.ImportJobWorker>();
-
 // 025: embedding backfill worker — embedding'i olmayan ürünü yoklar → batch embed → upsert (Process/,
 // mesaj tetiği YOK). Backfill + artımlı tek mekanizma. ProductSearchSchemaInitializer'dan ÖNCE/SONRA
 // fark etmez (kendi tablosunu DDL kurar; worker ilk tick'te tablo hazır olana dek boş döner, sonra dolar).
@@ -113,9 +109,6 @@ app.MapDefaultEndpoints();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseApiKeyAuthentication();
-
-// 004: ilk REST admin yüzeyi — Excel import uçları (gateway /api/admin/catalog/** rotasından gelir).
-app.MapImportJobEndpoints();
 
 // 011: hibrit arama uçları — müşteri arama/benzer (anonim) + admin embedding ingest (anahtar).
 app.MapProductEndpoints();

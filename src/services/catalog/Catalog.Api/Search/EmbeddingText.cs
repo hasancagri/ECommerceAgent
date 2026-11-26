@@ -1,32 +1,32 @@
 using System.Security.Cryptography;
 using System.Text;
-using Catalog.Api.Domains.Products;
 
 namespace Catalog.Api.Search;
 
-// 025 Dilim-1 (İlke VI test-first): bir kitabın embed girdisi. SAF — yan etki yok. Yalnız ANLAM taşıyan
-// alanlar: başlık + 008 zengin açıklama + tür/ton/konu (BookTaxonomy). Fiyat/stok/indirim (değişken),
-// dil/sayfa/cilt/yayınevi/ISBN (yapısal filtre), AudienceLevel (hard filtre — çift-sayım) ve yazar
-// (v1'de dışarıda) GİRMEZ. Hafif etiketleme modele yapı verir; açıklama gövdeyi taşır.
+// 030 (025'in generiği; İlke VI test-first): ürünün embed girdisi. SAF — yan etki yok. Yalnız ANLAM
+// taşıyan alanlar: tip adı + ürün adı + şema-kanonik facet'ler + açıklama. Fiyat/stok/indirim (değişken)
+// ve Gtin/Sku (kimlik — yapısal filtre işi) GİRMEZ. Hafif etiketleme modele yapı verir.
 public static class EmbeddingText
 {
     public static string Build(
-        string? name, string? description, string genre,
-        IReadOnlyList<string> moods, IReadOnlyList<string> themes)
+        string? name, string? typeName,
+        IReadOnlyDictionary<string, List<string>> facets, string? description)
     {
-        var lines = new List<string> { $"Başlık: {name?.Trim()}" };
+        var lines = new List<string>();
 
-        var g = genre?.Trim();
-        if (!string.IsNullOrEmpty(g) && g != BookTaxonomy.Unknown)
-            lines.Add($"Tür: {g}");
+        var t = typeName?.Trim();
+        if (!string.IsNullOrEmpty(t))
+            lines.Add($"Tip: {t}");
 
-        var moodList = Join(moods);
-        if (moodList.Length > 0)
-            lines.Add($"Ruh hali: {moodList}");
+        lines.Add($"Ad: {name?.Trim()}");
 
-        var themeList = Join(themes);
-        if (themeList.Length > 0)
-            lines.Add($"Konular: {themeList}");
+        // Facet'ler key=value listesi — ekleniş sırası korunur (deterministik; hash kararlılığı).
+        var facetParts = facets
+            .Where(kv => kv.Value is { Count: > 0 })
+            .SelectMany(kv => kv.Value.Select(v => $"{kv.Key}={v}"))
+            .ToList();
+        if (facetParts.Count > 0)
+            lines.Add("Özellikler: " + string.Join(", ", facetParts));
 
         var desc = description?.Trim();
         if (!string.IsNullOrEmpty(desc))
@@ -41,7 +41,4 @@ public static class EmbeddingText
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(text));
         return Convert.ToHexStringLower(bytes);
     }
-
-    private static string Join(IReadOnlyList<string> values) =>
-        string.Join(", ", values.Select(v => v?.Trim()).Where(v => !string.IsNullOrEmpty(v)));
 }

@@ -33,26 +33,24 @@ public static class MartenExtensions
 
                 // 021: Category aggregate + şeması SÖKÜLDÜ (kategori ekseni → taksonomi). Eski tablo
                 // dev full-reset'le gider (ApplyAllDatabaseChangesOnStartup tablo düşürmez; DB sıfır).
-                // Author/Publisher NormalizedName teklik anahtarı (get-or-create güvencesi).
-                opts.Schema.For<Catalog.Api.Domains.Authors.Author>()
-                    .UniqueIndex(Marten.Schema.UniqueIndexType.Computed, x => x.NormalizedName);
-                opts.Schema.For<Catalog.Api.Domains.Publishers.Publisher>()
-                    .UniqueIndex(Marten.Schema.UniqueIndexType.Computed, x => x.NormalizedName);
-
-                // SpecificationAttribute registry SÖKÜLDÜ — facet sistemi kaldırıldı.
+                // 030: Author/Publisher SÖKÜLDÜ (generik port) — yerine tip şeması + marka + kategori.
+                opts.Schema.For<Catalog.Api.Domains.ProductTypes.ProductType>()
+                    .UniqueIndex(Marten.Schema.UniqueIndexType.Computed, x => x.Name);
+                opts.Schema.For<Catalog.Api.Domains.Brands.Brand>();
+                opts.Schema.For<Catalog.Api.Domains.Categories.Category>()
+                    .Index(x => x.ParentCategoryId!);
 
                 // 091: ISBN=Gtin kimlik — seed satır-satır lookup'ı index'ten döner (19.7k × tarama değil)
                 // + çift-ISBN'e DB-seviyesi guard (admin_create_product yarışı dahil). Null Gtin serbest
                 // (Postgres unique NULL'ları saymaz).
                 opts.Schema.For<Catalog.Api.Domains.Products.Product>()
                     .UniqueIndex(Marten.Schema.UniqueIndexType.Computed, x => x.Gtin!);
+                // 030: tip/marka bağları sorgu index'leri.
+                opts.Schema.For<Catalog.Api.Domains.Products.Product>()
+                    .Index(x => x.ProductTypeId!)
+                    .Index(x => x.BrandId!);
 
-                // 004: Excel import işi — durum sorguları (aktif-iş guard'ı + rapor) Status'tan döner.
-                // DocumentAlias ZORUNLU (bilinen tuzak): büyük 'I' tr-TR ToLower'da 'ı' olur →
-                // "mt_doc_ımportjob" tablo/index adı 42P07 üretir; alias elle, I'sız/lowercase.
-                opts.Schema.For<Catalog.Api.Domains.ImportJobs.ImportJob>()
-                    .DocumentAlias("excel_import_job")
-                    .Index(x => x.Status);
+                // 030: ImportJobs SÖKÜLDÜ (kullanıcı kararı) — ürün-doğuş yolu sonraki dilim.
             })
             .IntegrateWithWolverine()
             .ApplyAllDatabaseChangesOnStartup();

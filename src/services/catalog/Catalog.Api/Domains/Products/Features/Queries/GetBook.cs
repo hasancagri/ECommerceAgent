@@ -1,9 +1,8 @@
 namespace Catalog.Api.Domains.Products.Features.Queries;
 
-// 018: tek kitap detayı (ISBN veya Id) — REST-only (nokta-fetch arama değil, anahtar lookup → Marten,
-// Gtin unique-index). get_book MCP tool'u 018'de SÖKÜLDÜ (Catalog = kitap-only; sohbette tekil-detay
-// yok, derin künye React detay sayfasından). Anonim; kişisel veri İÇERMEZ. Yanıt React BookDetailDto
-// sözleşmesinin TAMAMINI doldurur (stok/indirim/sayaç/cilt/zincir dahil — eksik alan "boş" render eder).
+// 018: tek ürün detayı (Gtin veya Id) — REST-only anahtar lookup. 030 GENERİK: yazar/yayınevi artık
+// facet'ten dolar (Author/Publisher aggregate'leri öldü); kitap-özel alanlar (sayfa/dil/cilt/çevirmen/
+// yayın tarihi) cevaptan DÜŞTÜ; generik Facets sözlüğü eklendi (React detay sonraki dilimde hizalanır).
 public static class GetBook
 {
     public record Query(string? Isbn, Guid? Id);
@@ -14,21 +13,19 @@ public static class GetBook
         public string Isbn { get; set; } = default!;
         public string Title { get; set; } = default!;
         public string Authors { get; set; } = default!;
-        public IReadOnlyList<string> Translators { get; set; } = [];
         public string? Publisher { get; set; }
         public decimal? Price { get; set; }
         public decimal? DiscountRate { get; set; } // etkin oran (0-1); liste fiyatı ezilmez (003)
         public int StockCount { get; set; }
         public bool IsSalable { get; set; }
-        public int? PageCount { get; set; }
-        public string? PublishedOn { get; set; } // ISO yyyy-MM-dd
-        public string? Language { get; set; }
-        public string? Binding { get; set; } // cilt tipi (okunur etiket); Unknown → null
         public int? Rating { get; set; } // 0-5 snapshot
         public int RatingCount { get; set; }
         public int PurchaseCount { get; set; }
         public string? CoverUrl { get; set; }
         public string Description { get; set; } = default!;
+        // 030: şema-kanonik facet görünümü (key → değerler) — generik künye.
+        public IReadOnlyDictionary<string, List<string>> Facets { get; set; } =
+            new Dictionary<string, List<string>>();
     }
 
     public class GetBookHandler(IQuerySession session)
@@ -47,46 +44,24 @@ public static class GetBook
             if (product is null)
                 return FeatureObjectResultModel<Response>.NotFound();
 
-            var authorList = product.AuthorIds;
-            var authors = authorList.Count > 0
-                ? await session.Query<Author>().Where(a => authorList.Contains(a.Id)).ToListAsync(ct)
-                : [];
-            var publisher = product.PublisherId != Guid.Empty
-                ? await session.LoadAsync<Publisher>(product.PublisherId, ct)
-                : null;
-
             return FeatureObjectResultModel<Response>.Ok(new Response
             {
                 Id = product.Id,
                 Isbn = product.Gtin,
                 Title = product.Name,
-                Authors = string.Join(", ", authors.Select(a => a.Name)),
-                Translators = product.Translators.ToList(),
-                Publisher = publisher?.Name,
+                Authors = string.Join(", ", product.GetFacetValues("author")),
+                Publisher = product.GetFacetValues("publisher").FirstOrDefault(),
                 Price = product.Price?.Amount,
                 DiscountRate = product.DiscountRate,
                 StockCount = product.StockCount,
                 IsSalable = product.IsSalable,
-                PageCount = product.PageCount,
-                PublishedOn = product.PublishedOn?.ToString("yyyy-MM-dd"),
-                Language = product.Language,
-                Binding = BindingLabel(product.Binding),
                 Rating = product.Rating,
                 RatingCount = product.RatingCount,
                 PurchaseCount = product.PurchaseCount,
                 CoverUrl = product.ImageUrl,
                 Description = product.Description,
+                Facets = product.Facets,
             });
         }
-
-        // Cilt tipi → okunur etiket (React doğrudan gösterir). Unknown → null (satır render edilmez).
-        private static string? BindingLabel(BindingType binding) => binding switch
-        {
-            BindingType.KartonKapak => "Karton Kapak",
-            BindingType.Ciltli => "Ciltli",
-            BindingType.KendindenKapak => "Kendinden Kapak",
-            BindingType.Plastik => "Plastik Kapak",
-            _ => null,
-        };
     }
 }
