@@ -34,25 +34,25 @@
 **Goal**: BOOK tipi açılışta idempotent tohumlanır; eski 98 taksonomi değeri + takma-adlar şemada.
 **Independent Test**: Seeder saf kurulum fonksiyonu unit testli; değer birebirliği testle sayılır.
 
-- [ ] T007a [US2] Tohum verisi + testler: `Domains/ProductTypes/BookTypeSeedData.cs` (statik holder: eski BookTaxonomy tür/ton/seviye/konu değerleri + takma-adlar BİREBİR; author/publisher/language serbest facet tanımları); test `tests/Catalog.Api.Tests/BookTypeSeedTests.cs` — `BuildBookType_Seed_ContainsAll98TaxonomyValues` (eski değer listesiyle karşılaştırır), `BuildBookType_Aliases_MapToCanonical`, `BuildBookType_AuthorFacet_IsMultiValueFreeText`; FAIL→PASS.
-- [ ] T007b [US2] Açılış seeder'ı: `Domains/ProductTypes/BookTypeSeeder.cs` (IHostedService/başlangıç çağrısı — "BOOK var mı? yoksa kur" idempotent; `Program.cs` kaydı); build + commit `feat(catalog): BOOK product type seed (taxonomy -> schema)`.
+- [X] T007a [US2] Tohum verisi + testler: `Domains/ProductTypes/BookTypeSeedData.cs` (statik holder: eski BookTaxonomy tür/ton/seviye/konu değerleri + takma-adlar BİREBİR; author/publisher/language serbest facet tanımları); test `tests/Catalog.Api.Tests/BookTypeSeedTests.cs` — `BuildBookType_Seed_ContainsAll98TaxonomyValues` (eski değer listesiyle karşılaştırır), `BuildBookType_Aliases_MapToCanonical`, `BuildBookType_AuthorFacet_IsMultiValueFreeText`; FAIL→PASS.
+- [X] T007b [US2] Açılış seeder'ı: `Domains/ProductTypes/BookTypeSeeder.cs` (IHostedService/başlangıç çağrısı — "BOOK var mı? yoksa kur" idempotent; `Program.cs` kaydı); build + commit `feat(catalog): BOOK product type seed (taxonomy -> schema)`.
 
 ## Phase 5: US3 — Arama + ScoutAgent generik facet'e evrilir (P1)
 
 **Goal**: BM25+pgvector+facet filtreleri `Facets` jsonb üstünden; dış imzalar korunur; şema-temelli doğrulama.
 **Independent Test**: Predicate/validator/sorgu-birim testleri; canlı doğrulama ürün-doğuş dilimine devredilir.
 
-- [ ] T008 [US3] SchemaFacetValidator: önce test `tests/Catalog.Api.Tests/SchemaFacetValidatorTests.cs` (`Validate_UnknownValue_ReturnsError`, `Validate_AliasValue_Canonicalizes`, `Validate_KnownValues_Passes` — BOOK şemasına karşı); FAIL; sonra `Search/SchemaFacetValidator.cs` (eski `TaxonomyFacetValidator` SİLİNİR); REST 400 davranışı endpoint'te korunur; PASS.
-- [ ] T009 [US3] Predicate/sorgu evrimi: `Search/SearchPredicateBuilder.cs` + `ProductSearchQueries.cs` + `SearchRequest.cs`/`SearchParameters.cs` — Genre/Moods/AudienceLevel/Themes kolon filtreleri → `Facets` jsonb (`=ANY`/`?|`; BM25 `@@@` DIŞI — 021 dersi); author/publisher parametreleri facet filtresine map; `SearchPredicateBuilderTests`/`ProductSearchValidationTests`/`SearchModeResolutionTests` yeni şekle güncellenir; build+test + commit.
-- [ ] T010 [US3] SimilarBooks + Agents sorguları: `Search/SimilarBooksQueries.cs` (theme+mood → facet örtüşme; `DISTINCT ON WorkKey` kalkar; stok-önce sürer) + `Domains/Products/SimilarBooksOptions.cs` + `Features/Agents/Queries/*` (SearchBooks/SimilarBooks/SemanticSearch/RecommendBooks — dış tool imzaları AYNEN, iç dolgu facet) + `Features/Queries/GetBook.cs`/`ProductEndpointExtension.cs` (yazar/yayınevi cevap alanları facet'ten; kitap-özel alanlar düşer); build+test + commit `feat(catalog): search + agent tools on generic facets`.
+- [X] T008 [US3] SchemaFacetValidator: önce test `tests/Catalog.Api.Tests/SchemaFacetValidatorTests.cs` (`Validate_UnknownValue_ReturnsError`, `Validate_AliasValue_Canonicalizes`, `Validate_KnownValues_Passes` — BOOK şemasına karşı); FAIL; sonra `Search/SchemaFacetValidator.cs` (eski `TaxonomyFacetValidator` SİLİNİR); REST 400 davranışı endpoint'te korunur; PASS.
+- [X] T009 [US3] Predicate/sorgu evrimi: `Search/SearchPredicateBuilder.cs` + `ProductSearchQueries.cs` + `SearchRequest.cs`/`SearchParameters.cs` — Genre/Moods/AudienceLevel/Themes kolon filtreleri → `Facets` jsonb (`=ANY`/`?|`; BM25 `@@@` DIŞI — 021 dersi); author/publisher parametreleri facet filtresine map; `SearchPredicateBuilderTests`/`ProductSearchValidationTests`/`SearchModeResolutionTests` yeni şekle güncellenir; build+test + commit.
+- [X] T010 [US3] SimilarBooks + Agents sorguları: `Search/SimilarBooksQueries.cs` (theme+mood → facet örtüşme; `DISTINCT ON WorkKey` kalkar; stok-önce sürer) + `Domains/Products/SimilarBooksOptions.cs` + `Features/Agents/Queries/*` (SearchBooks/SimilarBooks/SemanticSearch/RecommendBooks — dış tool imzaları AYNEN, iç dolgu facet) + `Features/Queries/GetBook.cs`/`ProductEndpointExtension.cs` (yazar/yayınevi cevap alanları facet'ten; kitap-özel alanlar düşer); build+test + commit `feat(catalog): search + agent tools on generic facets`.
 
 ## Phase 6: US4 — Generik embedding metni (P2)
 
-- [ ] T011 [US4] EmbeddingText generikleşir: önce `tests/Catalog.Api.Tests/EmbeddingTextTests.cs` YENİDEN (`Build_WithTypeFacetsDescription_IncludesAll`, `Build_Always_ExcludesPriceStockIdentity`, `Build_EmptySections_Skipped`, `Hash_SameInput_Stable`); FAIL; sonra `Search/EmbeddingText.cs` — `Build(name, typeName, facets, description)` (satır-etiketli; eski taksonomi parametreleri kalkar) + `Process/EmbeddingBackfillWorker.cs` çağrı yeri yeni imzaya; PASS + commit.
+- [X] T011 [US4] EmbeddingText generikleşir: önce `tests/Catalog.Api.Tests/EmbeddingTextTests.cs` YENİDEN (`Build_WithTypeFacetsDescription_IncludesAll`, `Build_Always_ExcludesPriceStockIdentity`, `Build_EmptySections_Skipped`, `Hash_SameInput_Stable`); FAIL; sonra `Search/EmbeddingText.cs` — `Build(name, typeName, facets, description)` (satır-etiketli; eski taksonomi parametreleri kalkar) + `Process/EmbeddingBackfillWorker.cs` çağrı yeri yeni imzaya; PASS + commit.
 
 ## Phase 7: US5 — Kategori ağacı entegrasyonu (P3)
 
-- [ ] T012 [US5] Ürün-kategori bağı + arama: Product.CategoryIds zaten T005'te; `SearchRequest.categoryId` filtresi yeni çoklu-kategori alanına bağlanır (`CategoryIds.Contains`); ilgili arama testi güncellenir; build+test + commit. (Gezinme yüzeyi AÇILMAZ.)
+- [X] T012 [US5] Ürün-kategori bağı + arama: Product.CategoryIds zaten T005'te; `SearchRequest.categoryId` filtresi yeni çoklu-kategori alanına bağlanır (`CategoryIds.Contains`); ilgili arama testi güncellenir; build+test + commit. (Gezinme yüzeyi AÇILMAZ.)
 
 ## Final Phase: Polish
 

@@ -65,7 +65,7 @@ damıtmasında.) Servisler `src/services/*`; destek `src/others`
 
 | Servis | DB | Ne yapar |
 |---|---|---|
-| `catalog` | catalogDb | Sade kitap künyesi (095): `Product` (kimlik Gtin/ISBN unique-index; ad/açıklama/fiyat/sayfa/çevirmen/dil/tarih; çok-yazar + tek yayınevi + cilt tipi + popülerlik sayaçları (001, dış-kaynak anlık görüntüsü)) + `Author`+`Publisher`. **İçerik-temelli keşif ekseni (021 — kategori + 009 etiket SÖKÜLDÜ):** kapalı-sözlük taksonomi `Genre`/`Moods`/`AudienceLevel`/`Themes`+`EnrichmentConfidence` (değerler Türkçe sözlük `BookTaxonomy`; yazma anında `SetEnrichment` kanonikleştirir — takma-ad eşle, karşılıksız düş, geçersiz→"belirsiz"; okuma anında facet) + eser kimliği `WorkKey` (`WorkKeyNormalizer.Derive` — aynı eserin baskıları tek anahtara; benzerlik tekilleştirmesi, iç alan). `Category` aggregate/`CategoryNaming`/ağaç GİTTİ. **Satışa-uygunluk modeli (001):** ürün fiyatsız/yazarsız doğabilir (katalogda görünür, satılamaz); `IsSalable` TEK tanım = fiyat>0 ∧ stok>0 ∧ ≥1 yazar (stok bacağı `StockCount` — `StockChanged`-fed kopya, 002; `DiscountRate` etkin-oran kopyası — `ProductDiscountChanged`-fed, 003, IsSalable'a girmez; tüketiciler `StockConsumers`/`DiscountConsumers` DLQ-destekli); fiyat sonradan `SetPrice`'la atanır/serbest değişir, >0 guard (097 "doğumda sabit" REVİZE edildi; 058 fiyat geçmişi sökük kalır). **096 embedding omurgası SÖKÜLDÜ (099 öncesi, kullanıcı kararı):** `ProductEmbedding`+Ollama hattı+reconcile süreci gitti — semantik arama ayağı ileride yeni spec'le, bilinçli kurulur. **İlk REST admin yüzeyi AÇIK (004):** Excel import uçları (`/api/admin/catalog/imports` — gateway'den, X-Admin-Api-Key çift kat) — ürün giriş yolu: çok-sayfalı xlsx (sayfa=yayınevi), İKİ-FAZ: önce dry-run (hiç yazmaz, sebepli rapor) → admin onayı (`POST .../{id}/confirm`) → INSERT-ONLY yazım (ISBN varsa dokunma); arka plan `ImportJobWorker` (durum-güdümlü polling, mesaj/kuyruk tetiği YOK); `ImportJob` aggregate'i; yüklenen dosya silinmez. **Kapak dönüşü GERİ (004, 097 tersine):** `CoverIngested` tüketilir (`FileConsumers`) → `ImageUrl` dolar. **v11 import (021):** taksonomi + WorkKey yazılır; `ImportJob.Enriched` sayacı; `ProductAdded.InStock` ikili sinyali (Stock false→0/true→20-50). **Arama facet (021):** tür/ton/seviye/konu çoklu-değer filtre `@@@` DIŞI jsonb (`= ANY`/`?|` — token çarpışması önlenir) + BM25 metin grubuna taksonomi + `OnlyInStock`; sözlük-dışı değer red (`TaxonomyFacetValidator`→REST 400). **Benzerlik (021):** `similar_books` query-only MCP tool (yalnız ScoutAgent) — konu+ton BM25 örtüşme + boost (`SimilarBooksOptions`) + hard filtre (dil/seviye grubu) + `DISTINCT ON WorkKey` + stok-önce; "ne anlatıyor" CEVAPLANMAZ (özet tool'u yok, karta yönlendir) |
+| `catalog` | catalogDb | **GENERİK keşif modeli (030 — CatalogDomainLab portu):** `Product` (kimlik Gtin unique-index; ad/açıklama/fiyat?; fiyatsız doğum 001; `IsSalable`=fiyat>0∧stok>0 — yazar-bacağı 030'da düştü; `StockCount` StockChanged-fed kopya 002; `DiscountRate` ProductDiscountChanged-fed 003; generik popülerlik Rating/RatingCount/PurchaseCount) + **`ProductType` (Amazon PTD)**: `AttributeDefinition` (rol Identity/Variant/Facet/Descriptive + kapalı sözlük + takma-ad + çoklu-değer + `Canonicalize`) — BOOK tipi açılışta idempotent tohumlanır (`BookTypeSeeder`; eski BookTaxonomy 98 değeri + alias'lar şemada; author/publisher/language serbest facet). Ürün `AssignType` + `SetFacetValue` ile şema-KANONİK facet taşır (`Facets` key→values; sözlük-dışı RED). + `Brand` (Publisher halefi) + `Category` (ağaç, ParentCategoryId; gezinme yüzeyi YOK). **030 SÖKÜLEN:** Author/Publisher/ImportJobs aggregate'leri + BookTaxonomy/WorkKeyNormalizer/TaxonomyFacetValidator + kitap alanları (PageCount/PublishedOn/Language/Binding/okuma-sayaçları/Translators) + admin import uçları/gateway rotası — **ürün-doğuş yolu ŞU AN YOK** (generik import sonraki dilim; katalog boş, sistem boşla ayakta). **Arama (018→030):** BM25 tek lexical motor `SearchAsync` (metin Ad/Açıklama+facet değerleri; facet filtreleri `@@@` DIŞI jsonb `data->'Facets'->'<key>'->'$values'` `?|`; yazar/yayınevi facet-metin eşleşmesi; `SchemaFacetValidation`→400; Newest=CreatedTime) + embedding omurgası (generik `EmbeddingText.Build`: Tip/Ad/Özellikler/Açıklama; worker aynı) + `semantic_search`/`similar_books` (030: WorkKey/seviye/dil hard filtreleri düştü — tek-SKU'da baskılar ayrı ürün)/`recommend_books` MCP tool'ları — imzalar korunur, kitap-özel paramlar no-op. **Kapak dönüşü (004):** `CoverIngested` tüketilir (`FileConsumers`) → `ImageUrl` (yayıncı zinciri ürün-doğuş dilimiyle akar) |
 | `basket` | basketDb | Kalıcı sepet + kalem; sahip = login kullanıcı (anonim sahiplik 057 + `MergeFrom` SÖKÜLDÜ — sepete atmak login ister); stok kavramı yok (dijital pivot), süre yok (056); dış yüzey ŞU AN YOK (MCP söküldü) — kalan tüketici checkout gRPC + `OrderCompleted` temizliği |
 | `order` | orderDb | Sipariş aggregate + yaşam döngüsü. 094 pay-by-link akışı (giriş yüzeyi MCP'yle söküldü, REST first-party'de yeniden açılacak; gRPC istemcileri + davranış durur): sepet (Basket gRPC) ile tutar (liste fiyatı — indirim 095'te söküldü) → Pending order → Payment BC'ye S2S intent+link (`PaymentIntentClient`) → `HostedUrl`; başarısızda order commit YOK; `/checkout/done` dönüş stub'ı. **Dijital pivot: stok ayağı KALKTI** — `PaymentSucceeded`→`Order.Confirm`+`OrderCompleted` fanout (Reviews+Library+Basket) / `PaymentFailed`→Cancel (`PaymentConsumers`, idempotent durum-guard) |
 | `payment` | paymentDb | `PaymentIntent` durum makinesi (kart alanı yok, TxRef unique). 094 pay-by-link: Order S2S intent+link gRPC (`PaymentIntentGrpcService`) + EC→PG `POST /payment-links` REST (`PgPaymentLinkClient`, X-Api-Key; `STORE_NOT_LIVE` fail-fast) + PG→EC HMAC webhook (`ProcessPaymentCallback`+`CallbackSignatureValidator`: fail-closed, `pgPaymentRef` eşle, anti-tamper amount guard, idempotent) → `PaymentSucceeded`/`PaymentFailed` fanout. Kart alanı HİÇ taşımaz (İlke VIII, yalnız opak `pgPaymentRef`). Merchant kimliği PG'de. Ödeme geçmişi okuma yüzeyi MCP'yle söküldü |
@@ -95,7 +95,7 @@ tek `SearchAsync` → REST `/products/search` + MCP `search_books` aynı yol; se
 SÖKÜLDÜ, ileride yeni spec). React ekran HENÜZ YOK — domain + arama motoru aggregate/query'de duruyor.
 
 - **Gateway (004, YARP `src/others/Gateway`):** React'ın tek origin'i; rotalar config'te
-  (`/api/admin/catalog/**` admin-anahtar korumalı, `/api/catalog/**` + `/files/**` anonim). Kenar
+  (`/api/catalog/**` + `/files/**` anonim; `/api/admin/catalog/**` import rotası 030'da söküldü). Kenar
   yetki Dilim-1'de `X-Admin-Api-Key` (Aspire secret parametresi `gateway-admin-api-key`; Catalog
   aynı anahtarı İKİNCİ kat doğrular — `AdminApiKeyEndpointFilter`); Dilim 2'de JWT'ye evrilir.
   ForwardedHeaders ServiceDefaults'ta tek yerde.
@@ -104,7 +104,7 @@ SÖKÜLDÜ, ileride yeni spec). React ekran HENÜZ YOK — domain + arama motoru
   serbest, `RequireAuthorization` YOK) ile login userId'yi çözer; sonucu döndükten SONRA login+dolu-sorguda
   `UserSearched` yayınlar (endpoint-seviyesi, query saf okuma kalır; fanout → Personalization). Publish ayrık +
   hata-yutar → arama sonucunu etkilemez. ChatAgent/feed ileride.
-- **Yaşayan HTTP yüzey:** Catalog admin import uçları (004, gateway'den) · File kapak serve/S2S
+- **Yaşayan HTTP yüzey:** Catalog arama/detay (anonim, gateway'den; admin import 030'da söküldü) · File kapak serve/S2S
   (`/files/v1/covers`, `/internal/files`, `/resolve`) · PG→EC `/payments/callback` HMAC webhook
   (dış-sağlayıcı callback istisnası) · Order `/checkout/done` dönüş stub'ı · **ScoutAgent sohbet
   (014, gateway `/api/chat/**` → `scout-agent`): POST `/messages` (opsiyonel bearer), GET
@@ -121,17 +121,13 @@ SÖKÜLDÜ, ileride yeni spec). React ekran HENÜZ YOK — domain + arama motoru
 - **Ölü-mesaj (DLQ):** Wolverine retry→error-queue davranışı sürer; operatör TOOL yüzeyi söküldü —
   inceleme/replay şimdilik elle (RabbitMQ UI / DB), REST admin yüzeyiyle geri gelebilir.
 
-## Ürün yazım yolu (050: first-party — mallar mağazanın)
+## Ürün yazım yolu (030: YOK — bilinçli)
 
-**Excel import AÇIK (004 — 098 sökümünün yerine gelen yol):** admin `Kitapyurdu_Katalog_v2.xlsx`
-yükler (çok-sayfalı; SAYFA=YAYINEVİ, 27 sütun) → arka plan işi INSERT-ONLY işler (ISBN varsa
-dokunma), kapak zinciri `ProductAdded.CoverSourceUrl`'den akar. Okunmayan sütunlar: stok/indirim/
-okuma süresi (stok elle/import'la YAZILMAZ — mal kabul artırır, satış düşürür; kullanıcı kuralı).
-Elle oluşturma/düzenleme yüzeyi hâlâ YOK — sonraki dilimler.
-
-**Taslak/yayın/gizleme ekseni yok (091):** fiyat>0 var oluş invariant'ı (`Product.Create`; fiyat
-doğumda sabit — 097, SetPrice yok); `ProductChangedEvent.IsDeleted` kontratta durur, hep `false`.
-`ProductChangedEvent` yayılır ama tüketicisi ŞU AN yok (097). **Silme YOK** (016).
+**ImportJobs 030'da SÖKÜLDÜ (kullanıcı kararı):** Excel import uçları + `ImportJobWorker` +
+`ExcelRowMapper` + gateway `catalog-admin` rotası gitti. Elle oluşturma/düzenleme yüzeyi de yok →
+**EC'de ürün doğuran yol ŞU AN YOK**; katalog boş, sistem boşla ayakta (crash yok). Generik
+import/oluşturma sonraki dilim (pivot Faz 4). Kapak zinciri kontratları (`ProductAdded`/`CoverIngested`)
+durur — yayıncı dönünce akar. **Taslak/yayın/gizleme ekseni yok (091)**; **silme YOK (016)**.
 
 ## Test
 
