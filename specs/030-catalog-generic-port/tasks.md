@@ -19,15 +19,15 @@
 **Goal**: Product kitap-alanlarından arınır; Authors/Publishers/ImportJobs/BookTaxonomy/WorkKey silinir; çözüm yeşil.
 **Independent Test**: ProductTests yeni davranışla geçer; grep temizliği (quickstart SC-001) sıfır eşleşme.
 
-- [ ] T004 [US1] Product yeni-model testleri: `tests/Catalog.Api.Tests/ProductTests.cs` YENİDEN yazılır (kalan davranışlar: Create fiyatsız-doğum/SetPrice guard/SetStockCount/SetImage/IsSalable=fiyat∧stok; YENİ: `AssignType_Valid_StoresTypeId`, `SetFacetValue_RawCase_SnapsToCanonical`, `SetFacetValue_ValueNotInVocabulary_ReturnsError`, `SetFacetValue_MultiValue_AppendsDistinct`, `SetFacetValue_SingleValue_LastWins`, `SetFacetValue_WithoutAssignedType_ReturnsError`, `AddCategory_Duplicate_NoDuplicateEntry`, `SetBrand_Valid_StoresBrandId`; SİLİNEN davranış testleri kalkar: SetEnrichment/WorkKey/yazar-bacağı); derlenmeyen RED kabul.
-- [ ] T005 [US1] Çekirdek dalga (tek yeşil-noktaya kadar sıralı):
+- [X] T004 [US1] Product yeni-model testleri: `tests/Catalog.Api.Tests/ProductTests.cs` YENİDEN yazılır (kalan davranışlar: Create fiyatsız-doğum/SetPrice guard/SetStockCount/SetImage/IsSalable=fiyat∧stok; YENİ: `AssignType_Valid_StoresTypeId`, `SetFacetValue_RawCase_SnapsToCanonical`, `SetFacetValue_ValueNotInVocabulary_ReturnsError`, `SetFacetValue_MultiValue_AppendsDistinct`, `SetFacetValue_SingleValue_LastWins`, `SetFacetValue_WithoutAssignedType_ReturnsError`, `AddCategory_Duplicate_NoDuplicateEntry`, `SetBrand_Valid_StoresBrandId`; SİLİNEN davranış testleri kalkar: SetEnrichment/WorkKey/yazar-bacağı); derlenmeyen RED kabul.
+- [X] T005 [US1] Çekirdek dalga (tek yeşil-noktaya kadar sıralı):
   (a) `Domains/Products/Product.cs` — data-model.md "kalan/silinen/yeni" listesi birebir; `FacetValue` VO `ValueObjects/ProductValueObjects.cs`e; `BuildEmbeddingText(ProductType?)` dahil; kodlar `ProductTypeNotAssigned`/`FacetAttributeNotInSchema`/`FacetValueNotAllowed`.
   (b) SİL: `Domains/Authors/` · `Domains/Publishers/` · `Domains/ImportJobs/` · `Domains/Products/BookTaxonomy.cs` · `Helpers/ExcelRowMapper.cs` · `Helpers/WorkKeyNormalizer.cs` (varsa) · `Process/ImportJobWorker.cs` · `Filters/` import'a-özel filtre varsa koru/temizle (AdminApiKeyEndpointFilter KALIR).
   (c) `Program.cs` — ImportJobWorker/MapImportJobEndpoints kayıtları çıkar; `Extensions/MartenExtensions.cs` — Author/Publisher/ImportJob kayıtları çıkar, ProductType(Name unique)/Brand/Category + ProductTypeId/BrandId indexleri girer.
   (d) Derleme kalıntıları: `ProductEndpointExtension`/`GetBook`/`SearchProducts`/Agents sorguları/`Search/*` içindeki Author/Publisher/taksonomi referansları GEÇİCİ olarak facet-temelli minimal karşılığa bağlanır (tam arama evrimi T007'de) — hedef: çözüm derlenir.
   (e) SİL testler: `Authors/` · `Publishers/` · `ImportJobTests` · `ExcelRowMapperTests` · `BookTaxonomyTests` · `WorkKeyNormalizerTests`.
   `dotnet build` 0 hata + `dotnet test` yeşil (T004 testleri dahil) + grep temizliği → commit `feat(catalog)!: generic product core; drop book DNA + Authors/Publishers/ImportJobs`.
-- [ ] T006 [US1] Gateway rota silme: `src/others/Gateway/appsettings.json` — `catalog-admin` rotası çıkar (`/api/catalog/**` kalır); build + commit `feat(gateway): drop catalog admin import route`.
+- [X] T006 [US1] Gateway rota silme: `src/others/Gateway/appsettings.json` — `catalog-admin` rotası çıkar (`/api/catalog/**` kalır); build + commit `feat(gateway): drop catalog admin import route`.
 
 ## Phase 4: US2 — BOOK tohumu + şema-kanonik akış (P1)
 

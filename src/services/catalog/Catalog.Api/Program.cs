@@ -90,6 +90,9 @@ builder.Services.AddOptions<Catalog.Api.Search.CatalogEmbeddingOptions>()
 builder.Services.AddSingleton(sp =>
     sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Catalog.Api.Search.CatalogEmbeddingOptions>>().Value);
 
+// 030: BOOK tip şeması açılış tohumu — idempotent (varsa dokunmaz).
+builder.Services.AddHostedService<Catalog.Api.Domains.ProductTypes.BookTypeSeeder>();
+
 // 025: embedding backfill worker — embedding'i olmayan ürünü yoklar → batch embed → upsert (Process/,
 // mesaj tetiği YOK). Backfill + artımlı tek mekanizma. ProductSearchSchemaInitializer'dan ÖNCE/SONRA
 // fark etmez (kendi tablosunu DDL kurar; worker ilk tick'te tablo hazır olana dek boş döner, sonra dolar).
