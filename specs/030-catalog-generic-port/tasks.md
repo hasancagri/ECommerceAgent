@@ -56,8 +56,8 @@
 
 ## Final Phase: Polish
 
-- [ ] T013 FLOW.md + CLAUDE.md hizası: `src/services/catalog/FLOW.md` — import süreci çıkar; "tip şeması tohumu + facet kanonikleştirme + ürün-doğuş-yolu-yok" süreci girer (EventStorming notasyonu; İlke VII AYNI PR). `CLAUDE.md` BC haritası catalog satırı güncellenir (Authors/Publishers/ImportJobs gitti, ProductType/Brand/FacetValue geldi; ürün yazım yolu YOK notu). Commit `docs: catalog FLOW + CLAUDE map (generic port)`.
-- [ ] T014 Quickstart doğrulaması: SC-001 grep sıfır · `dotnet build`+`dotnet test` çözüm yeşil · Aspire açılışı (boş katalog, crash yok, BOOK tohumu DB'de) · `git diff --stat` BC-dışı sıfır kanıtı. Sapma → düzelt. Final commit.
+- [X] T013 FLOW.md + CLAUDE.md hizası: `src/services/catalog/FLOW.md` — import süreci çıkar; "tip şeması tohumu + facet kanonikleştirme + ürün-doğuş-yolu-yok" süreci girer (EventStorming notasyonu; İlke VII AYNI PR). `CLAUDE.md` BC haritası catalog satırı güncellenir (Authors/Publishers/ImportJobs gitti, ProductType/Brand/FacetValue geldi; ürün yazım yolu YOK notu). Commit `docs: catalog FLOW + CLAUDE map (generic port)`.
+- [X] T014 Quickstart doğrulaması: SC-001 grep sıfır · `dotnet build`+`dotnet test` çözüm yeşil · Aspire açılışı (boş katalog, crash yok, BOOK tohumu DB'de) · `git diff --stat` BC-dışı sıfır kanıtı. Sapma → düzelt. Final commit.
 
 ## Dependencies
 
