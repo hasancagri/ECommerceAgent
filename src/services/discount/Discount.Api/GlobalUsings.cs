@@ -14,6 +14,8 @@ global using Shared.Utils.Constants;
 global using Discount.Api.Constants;
 global using Discount.Api.Dependencies;
 global using Discount.Api.Domains.Campaigns;
+global using Discount.Api.Domains.Discounts;
+global using Discount.Api.Domains.Discounts.ValueObjects;
 global using Discount.Api.Extensions;
 global using System.Reflection;
 global using Weasel.Core;

@@ -177,4 +177,174 @@ public class ProductTests
         text.ShouldNotContain("9990001112223");
         text.ShouldNotContain("7");
     }
+
+    // --- 031 varyant bacağı: Simple/Grouped tür ayrımı + türetilmiş satılabilirlik ---
+
+    static Catalog.Api.Domains.ProductVariants.ProductVariant Variant(Guid productId, string size, decimal? price, int stock)
+    {
+        var t = ShoesType();
+        var combo = VariantCombination.Create(t, new[] { ("size", size) }).Data!;
+        return Catalog.Api.Domains.ProductVariants.ProductVariant.Create(
+            productId, Sku.Create($"S-{size}")!, combo,
+            price is null ? null : Money.Create(price.Value), stock).Data!;
+    }
+
+    [Fact]
+    public void Create_Default_IsSimpleKind()
+    {
+        // mevcut Create yolu Simple sayılır — eski belgeler/çağıranlar kırılmaz (031 K7).
+        NewProduct().Kind.ShouldBe(ProductKind.Simple);
+    }
+
+    [Fact]
+    public void CreateGrouped_New_NotSalableUntilVariantCount()
+    {
+        var p = Product.CreateGrouped("Tişört").Data!;
+        p.Kind.ShouldBe(ProductKind.Grouped);
+        p.Price.ShouldBeNull();
+        p.IsSalable.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void CreateGrouped_EmptyName_ReturnsError() =>
+        Product.CreateGrouped("  ").IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetSalableVariantCount_Positive_MakesGroupedSalable()
+    {
+        var p = Product.CreateGrouped("Tişört").Data!;
+        p.SetSalableVariantCount(3).IsSuccess.ShouldBeTrue();
+        p.IsSalable.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SetSalableVariantCount_OnSimple_ReturnsError() =>
+        NewProduct().SetSalableVariantCount(2).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetSalableVariantCount_Negative_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetSalableVariantCount(-1).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetPrice_OnGrouped_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetPrice(Money.Create(50m)!).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetStockCount_OnGrouped_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetStockCount(5).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetGtin_OnGrouped_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetGtin("9789750719387").IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetGtin_OnSimple_UpdatesGtin()
+    {
+        var p = NewProduct();
+        p.SetGtin(" 9789750719387 ").IsSuccess.ShouldBeTrue();
+        p.Gtin.ShouldBe("9789750719387");
+    }
+
+    [Fact]
+    public void RecalculateSalableVariantCount_MixedVariants_CountsOnlySalable()
+    {
+        var p = Product.CreateGrouped("Ayakkabı").Data!;
+        var variants = new[]
+        {
+            Variant(p.Id, "40", 100m, 5),   // satılabilir
+            Variant(p.Id, "41", 100m, 3),   // satılabilir
+            Variant(p.Id, "40", 100m, 0),   // tükendi
+        };
+        p.RecalculateSalableVariantCount(variants).IsSuccess.ShouldBeTrue();
+        p.SalableVariantCount.ShouldBe(2);
+        p.IsSalable.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void RecalculateSalableVariantCount_AllOutOfStock_ZeroAndNotSalable()
+    {
+        var p = Product.CreateGrouped("Ayakkabı").Data!;
+        var variants = new[] { Variant(p.Id, "40", 100m, 0), Variant(p.Id, "41", null, 5) };
+        p.RecalculateSalableVariantCount(variants).IsSuccess.ShouldBeTrue();
+        p.SalableVariantCount.ShouldBe(0);
+        p.IsSalable.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void RecalculateSalableVariantCount_OnSimple_ReturnsError() =>
+        NewProduct().RecalculateSalableVariantCount([]).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void RecalculateSalableVariantCount_IgnoresOtherProductsVariants()
+    {
+        var p = Product.CreateGrouped("Ayakkabı").Data!;
+        var foreign = Variant(Guid.NewGuid(), "40", 100m, 5); // başka ürünün varyantı
+        p.RecalculateSalableVariantCount(new[] { foreign }).IsSuccess.ShouldBeTrue();
+        p.SalableVariantCount.ShouldBe(0);
+    }
+
+    // --- 031 ürün zenginleştirme: ölçü + Sku + etiket + ilişkiler ---
+
+    [Fact]
+    public void SetDimensions_Valid_StoresDimensions()
+    {
+        var p = NewProduct();
+        var d = Dimensions.Create(300m, WeightUnit.Gram, 13m, 20m, 2m, LengthUnit.Centimeter).Data!;
+        p.SetDimensions(d).IsSuccess.ShouldBeTrue();
+        p.Dimensions.ShouldBe(d);
+    }
+
+    [Fact]
+    public void SetSku_Valid_StoresSku()
+    {
+        var p = NewProduct();
+        p.SetSku(Sku.Create("P-100")!).IsSuccess.ShouldBeTrue();
+        p.Sku!.Value.ShouldBe("P-100");
+    }
+
+    [Fact]
+    public void AddTag_Empty_ReturnsError() =>
+        NewProduct().AddTag("  ").IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void AddTag_Duplicate_NoDuplicateEntry()
+    {
+        var p = NewProduct();
+        p.AddTag("klasik");
+        p.AddTag("klasik").IsSuccess.ShouldBeTrue();
+        p.Tags.Count(t => t == "klasik").ShouldBe(1);
+    }
+
+    [Fact]
+    public void AddRelated_SelfReference_ReturnsError()
+    {
+        var p = NewProduct();
+        p.AddRelated(p.Id).IsSuccess.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AddRelated_New_AppendsId()
+    {
+        var p = NewProduct();
+        var other = Guid.NewGuid();
+        p.AddRelated(other).IsSuccess.ShouldBeTrue();
+        p.RelatedProductIds.ShouldContain(other);
+    }
+
+    [Fact]
+    public void AddCrossSell_Duplicate_NoDuplicateEntry()
+    {
+        var p = NewProduct();
+        var other = Guid.NewGuid();
+        p.AddCrossSell(other);
+        p.AddCrossSell(other).IsSuccess.ShouldBeTrue();
+        p.CrossSellProductIds.Count(x => x == other).ShouldBe(1);
+    }
+
+    [Fact]
+    public void AddCrossSell_SelfReference_ReturnsError()
+    {
+        var p = NewProduct();
+        p.AddCrossSell(p.Id).IsSuccess.ShouldBeFalse();
+    }
 }

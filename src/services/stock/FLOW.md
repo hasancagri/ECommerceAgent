@@ -31,7 +31,10 @@ eski Stock BC dijital pivotta sökülmüştü, rezervasyon modeli GERİ GELMEDİ
 - **Tek yazar Stock.** Adet yalnız bu BC'de yazılır; Catalog'daki `StockCount` event-fed KOPYADIR (bayatlayabilir; para alınan an otoriter düşüm burada).
 - **Rezervasyon yok (056 sürer).** Sepete ekleme stok tutmaz; stok gerçeği sipariş anında düşülür.
 
+- **Depo kaydı uykuda (031).** `Warehouse` aggregate'i (adlı fiziki konum) domain katmanında durur
+  `(Warehouse.Create)`; StockItem-depo bağı + tüketici sonraki dilim.
+
 ## Sınır (bu BC'nin dokunmadığı)
 
-Kitap künyesi/fiyat (Catalog), sipariş yaşam döngüsü (Order), indirim (Discount). Depo/lokasyon/
-tedarik kavramı yok — envanter kurgusal.
+Kitap künyesi/fiyat (Catalog), sipariş yaşam döngüsü (Order), indirim (Discount). Lokasyon-bazlı
+envanter/tedarik süreci yok — envanter kurgusal (depo kaydı var, bağ yok).

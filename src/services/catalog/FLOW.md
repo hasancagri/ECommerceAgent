@@ -22,9 +22,14 @@ import/oluşturma sonraki dilim) — katalog boş, sistem boşla ayakta.
 2b. 🟦 **Tipe bağla + facet ata** (030) — `AssignType` sonra `SetFacetValue(type, key, raw)`:          `(Product.AssignType,`
    değer şemaya KANONİK snap'lenir (takma-ad eşle; sözlük-dışı RED, sessiz kabul yok);                 ` Product.SetFacetValue)`
    çoklu-değer facet kümeye eklenir (dup no-op), tek-değer son-kazanır. Eski SetEnrichment'ın halefi.
-2c. 🟪 **Satışa-uygunluk türetilir (030)** — satılabilir = fiyat>0 ∧ stok>0 (yazar-bacağı DÜŞTÜ).      `(Product.IsSalable,`
-   Fiyat sonradan atanır/serbest değişir (>0 guard); generik popülerlik (puan/puan-sayısı/              ` Product.SetPrice,`
-   satın-alma) dış-kaynak anlık görüntüsü, karara etkisiz.                                              ` Product.SetPopularity)`
+2c. 🟪 **Satışa-uygunluk türetilir (030/031)** — Simple: fiyat>0 ∧ stok>0; Grouped: ≥1 satılabilir     `(Product.IsSalable,`
+   varyant. Fiyat sonradan atanır/serbest değişir (>0 guard); generik popülerlik dış-kaynak             ` Product.SetPrice,`
+   anlık görüntüsü, karara etkisiz.                                                                     ` Product.SetPopularity)`
+2d. 🟦 **Varyant tanımla** (031) → 🟨 **Varyant doğar** — Grouped ürünün satılabilir birimi: kendi      `(ProductVariant.Create,`
+   Sku/Gtin/fiyat/stok + şemanın Variant-rollü eksenine KANONİK kombinasyon ("16 gb"→"16GB";            ` VariantCombination.Create)`
+   şema-dışı/sözlük-dışı RED). Grouped kabuk fiyat/stok/Gtin TAŞIMAZ — barkod varyantta (kitapta
+   her format ayrı ISBN). Sayaç serbest-set ya da gerçek varyantlardan yeniden hesap; stok yazarı        `(Product.RecalculateSalableVariantCount)`
+   ŞİMDİLİK Catalog (VariantStockChanged kablosu sonraki dilim). _(Giriş yüzeyi YOK — import dilimi.)_
 3. 🟧 **Adet değişti** ⇦ Stock — StockChanged tüketilir, adet KOPYASI güncellenir (otorite Stock,      `(StockConsumers,`
    tek yazar; mutlak değer → idempotent). DLQ deseni (retry → error-queue).                             ` Product.SetStockCount)`
 3b. 🟧 **Etkin indirim değişti** ⇦ Discount — oran kopyası güncellenir/temizlenir (liste fiyatı        `(DiscountConsumers,`
@@ -76,8 +81,13 @@ S3. 🟦 **Kişisel öneri** ⇦ ScoutAgent feed — taste vektörüne kNN + sat
   gezinme yüzeyi AÇILMAZ (kuzey yıldızı: kullanıcı seçmez — yalnız metin/ses).
 - **Dış dünyaya yol = event.** `ProductChangedEvent` (değişim) + `ProductAdded` (doğum — yayıncısı
   şu an yok; kontrat durur, ürün-doğuş dilimiyle geri akar).
+- **Varyant kombinasyonu şema-kanonik (031).** Key tipin Variant-rollü attribute'u olmalı; değer
+  sözlük/alias'tan snap'lenir — "aynı varyantın iki yazımı" filtreyi delemez `(VariantCombination.Create)`.
+- **Ticari altyapı uykuda (031).** PriceList/TaxCategory/MediaAsset/Currency aggregate'leri domain
+  katmanında durur — yayıncı/yüzey/tüketici YOK; checkout-fiyat kablosu kendi dilimiyle gelir.
 
 ## Sınır (bu BC'nin dokunmadığı)
 
-Arama Catalog içi — başka BC'ye senkron çağrı yapmaz. Varyant/Grouped (Faz 2), PriceList, generik
-import (Faz 4), reco/zevk-vektörü üretimi (Personalization), sipariş/ödeme/stok yazarlığı yok.
+Arama Catalog içi — başka BC'ye senkron çağrı yapmaz. Generik import (Faz 4), reco/zevk-vektörü
+üretimi (Personalization), sipariş/ödeme/Simple-stok yazarlığı yok (varyant stoğu İSTİSNA — geçici
+Catalog-yazarı, Stock kablosu sonraki dilim).

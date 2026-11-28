@@ -10,7 +10,8 @@ public static class EmbeddingText
 {
     public static string Build(
         string? name, string? typeName,
-        IReadOnlyDictionary<string, List<string>> facets, string? description)
+        IReadOnlyDictionary<string, List<string>> facets, string? description,
+        IReadOnlyDictionary<string, List<string>>? variantOptions = null)
     {
         var lines = new List<string>();
 
@@ -27,6 +28,13 @@ public static class EmbeddingText
             .ToList();
         if (facetParts.Count > 0)
             lines.Add("Özellikler: " + string.Join(", ", facetParts));
+
+        // 031: varyant seçenek birleşimi — attribute-başına tekil değerler (çağıran tekilleştirir),
+        // ekleniş sırası korunur (deterministik; hash kararlılığı).
+        if (variantOptions is { Count: > 0 })
+            lines.Add("Seçenekler: " + string.Join(" · ",
+                variantOptions.Where(g => g.Value is { Count: > 0 })
+                    .Select(g => $"{g.Key}: {string.Join(", ", g.Value)}")));
 
         var desc = description?.Trim();
         if (!string.IsNullOrEmpty(desc))

@@ -51,6 +51,12 @@ public static class MartenExtensions
                     .Index(x => x.BrandId!);
 
                 // 030: ImportJobs SÖKÜLDÜ (kullanıcı kararı) — ürün-doğuş yolu sonraki dilim.
+
+                // 031: varyant bacağı — ebeveyn-ürün lookup'ı index'ten (Sku unique DEĞİL: çok-depo/
+                // çok-liste senaryosu netleşmeden kilitlenmez, K9). Grouped ürün Gtin'i NULL doğar —
+                // yukarıdaki unique index çakışmaz (Postgres unique NULL saymaz).
+                opts.Schema.For<Catalog.Api.Domains.ProductVariants.ProductVariant>()
+                    .Index(x => x.ProductId);
             })
             .IntegrateWithWolverine()
             .ApplyAllDatabaseChangesOnStartup();

@@ -11,4 +11,12 @@ public static class DiscountResourceConstants
 
     // Guard: zaman penceresi geçersiz (bitiş ≤ başlangıç).
     public const string CAMPAIGN_WINDOW_INVALID = "DISCOUNT_CAMPAIGN_WINDOW_INVALID";
+
+    // 031: zengin Discount aggregate guard'ları (lab portu — Campaign DURUR).
+    public const string DISCOUNT_NAME_REQUIRED = "DISCOUNT_NAME_REQUIRED";
+    public const string DISCOUNT_PERCENTAGE_INVALID = "DISCOUNT_PERCENTAGE_INVALID";
+    public const string DISCOUNT_AMOUNT_INVALID = "DISCOUNT_AMOUNT_INVALID";
+    public const string DISCOUNT_DATE_RANGE_INVALID = "DISCOUNT_DATE_RANGE_INVALID";
+    public const string DISCOUNT_COUPON_REQUIRED = "DISCOUNT_COUPON_REQUIRED";
+    public const string DISCOUNT_USAGE_EXCEEDED = "DISCOUNT_USAGE_EXCEEDED";
 }

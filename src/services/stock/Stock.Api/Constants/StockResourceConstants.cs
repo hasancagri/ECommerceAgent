@@ -14,4 +14,7 @@ public static class StockResourceConstants
 
     // Guard: eldeki adet yetersiz — düşüm reddedilir (aşırı-satış engeli).
     public const string STOCK_INSUFFICIENT = "STOCK_INSUFFICIENT";
+
+    // 031: depo (Warehouse) guard'ı.
+    public const string WAREHOUSE_NAME_REQUIRED = "STOCK_WAREHOUSE_NAME_REQUIRED";
 }
