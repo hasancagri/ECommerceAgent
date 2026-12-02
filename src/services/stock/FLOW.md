@@ -13,9 +13,10 @@ eski Stock BC dijital pivotta sökülmüştü, rezervasyon modeli GERİ GELMEDİ
 1. 🟦 **Stok kaydı açılır / adet atanır** — 👤 admin ürüne mutlak adet girer                `(StockItem.Create,`
    (0 geçerli: tükenmiş kitap kayıtla doğabilir); ürün başına TEK kayıt                    ` StockItem.SetQuantity)`
    (DB-seviyesi teklik). _(giriş yüzeyi yok — REST admin sonraki dilim.)_
-1b. 🟪 **Ürün doğunca stok seed** (010/021) ⇦ Catalog — `ProductAdded` tüketilir →         `(CatalogConsumers,`
-   `InStock` sinyaline göre ayrışır: false (Kitapyurdu "SATIŞ YOK*") → adet 0 (tükenmiş); ` StockItem.Create)`
-   true → rastgele 20-50. Bayrak/adet çelişmez; gerçek adet İTHAL edilmez (Excel stok %97 boş).
+1b. 🟪 **Ürün doğunca stok seed** (010/021/032) ⇦ Catalog — `ProductAdded` tüketilir →     `(CatalogConsumers,`
+   event'in `InitialStock` adedi AYNEN yazılır (0 = tükenmiş; katalogda görünür, satılamaz). ` StockItem.Create)`
+   Adet KARARI import'ta (gerçek adet > yok→0 > var→%10 stoksuz/%90 rastgele 20-50;
+   Grouped→0 — satılabilirlik varyanttan). 021 `InStock` bool'u + rastgele dal ÖLDÜ.
    → `StockItem.Create(productId, adet)` → `StockChanged` yayılır ⇨ Catalog. Rastgele ALTYAPIDA;
    aggregate deterministik (İlke VI). Ürün başına tek kayıt (idempotent).
 2. 🟦 **Satış düşümü** — sipariş akışı eldeki adedi düşer; yetersizse RED                  `(StockItem.Decrease)`

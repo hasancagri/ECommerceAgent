@@ -35,7 +35,7 @@ public static class RecommendBooks
                 p.Id, p.Name,
                 string.Join(", ", p.GetFacetValues("author")),
                 p.Price?.Amount, p.IsSalable, p.InStock, p.ImageUrl,
-                p.GetFacetValues("publisher").FirstOrDefault(), p.Gtin,
+                p.GetFacetValues("marka").FirstOrDefault(), p.Gtin,
                 p.GetFacetValues("genre").FirstOrDefault() ?? string.Empty,
                 p.GetFacetValues("mood"), p.DiscountRate)).ToList();
 

@@ -76,7 +76,7 @@ public static class SearchBooks
             p.Price?.Amount,
             p.IsSalable,
             p.ImageUrl,
-            p.GetFacetValues("publisher").FirstOrDefault(),
+            p.GetFacetValues("marka").FirstOrDefault(),
             p.Gtin,               // 015: kart SEO-link'i /kitap/{slug}-{isbn} kurar
             p.GetFacetValues("genre").FirstOrDefault() ?? string.Empty,
             p.GetFacetValues("mood"),

@@ -39,7 +39,7 @@ public class Product : AggregateRoot
     public Guid? BrandId { get; private set; }
 
     // 030: şema-kanonik facet değerleri (keşif sinyali — UI'da filtre dropdown'ı YOK, LLM/arama okur).
-    // Depolama key→values sözlüğü: jsonb sorgu yolu data->'Facets'->'<key>'->'$values' (eski Moods
+    // Depolama key→values sözlüğü: jsonb sorgu yolu data->'Facets'->'<key>' DÜZ dizi (dict-içi liste $values sarmaSIZ; eski Moods
     // deseninin birebir generiği — ?|/BM25 yolları aynı kalır). Mutasyon YALNIZ SetFacetValue'dan.
     public Dictionary<string, List<string>> Facets { get; private set; } = new();
 

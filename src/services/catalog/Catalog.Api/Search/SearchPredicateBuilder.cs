@@ -4,14 +4,15 @@ using System.Text.RegularExpressions;
 namespace Catalog.Api.Search;
 
 // 018 (İlke VI): SearchRequest → ParadeDB @@@ clause + SQL predicate'leri saf kurar (DB'siz test edilir).
-// 030 GENERİK: taksonomi kolonları → Facets sözlüğü (data->'Facets'->'<key>'->'$values'); Publisher/
-// Author ad→id çözümü KALKTI (Author/Publisher aggregate'leri öldü) — adlar facet METİN eşleşmesine
-// (BM25 token) çevrilir; ExcludePublisher negatif jsonb filtre. 021 dersi KORUNUR: facet filtreleri
-// `@@@` DIŞI jsonb (`?|`) — çok-kelimeli sözlük değerinde token çarpışması false-positive üretir.
+// 030 GENERİK: taksonomi kolonları → Facets sözlüğü; Publisher/Author ad→id çözümü KALKTI (aggregate'ler
+// öldü) — adlar facet METİN eşleşmesine (BM25 token) çevrilir; ExcludePublisher negatif jsonb filtre.
+// 021 dersi KORUNUR: facet filtreleri `@@@` DIŞI jsonb (`?|`) — çok-kelimeli sözlük değerinde token
+// çarpışması false-positive üretir.
 public static class SearchPredicateBuilder
 {
-    // Marten/Newtonsoft List<T>'i `{"$type":...,"$values":[...]}` olarak saklar — liste alanının gerçek
-    // dizisine inmek için `$values` alt-yolu. BM25 (`data.Facets.<key>.$values`) + jsonb (`->'$values'`).
+    // Newtonsoft TUHAFLIĞI (032'de canlıda ölçüldü): PROPERTY-düzeyi List<T> `{"$type":...,"$values":[...]}`
+    // sarmalı alır (CategoryIds böyle) ama Dictionary<string,List<string>> İÇİNDEKİ listeler DÜZ jsonb
+    // dizidir (Facets böyle: "genre":["roman"]). Facet yolları $values'SIZ; CategoryIds $values'LI kalır.
     public const string JsonValues = "$values";
 
     // Facet key'i SQL yoluna İNTERPOLE edilir → yalnız güvenli karakter (şema key'leri zaten böyle;
@@ -29,13 +30,15 @@ public static class SearchPredicateBuilder
         foreach (var t in Bm25Terms.Extract(request.Text))
         {
             var group = new List<string> { $"data.Name:{t}", $"data.Description:{t}" };
-            group.AddRange(safeTextKeys.Select(k => $"data.Facets.{k}.{JsonValues}:{t}"));
+            group.AddRange(safeTextKeys.Select(k => $"data.Facets.{k}:{t}"));
             clauses.Add("(" + string.Join(" OR ", group) + ")");
         }
 
         // 2. Publisher/Author — ad token'ları facet değer dizisinde BM25 term eşleşmesi (030: id çözümü
         // öldü; token eşleşme çok-kelimeli adlarda kısmi aramayı korur — "İş Kültür" → "İş Bankası Kültür...").
-        AddFacetTextClause(clauses, "publisher", request.Publisher);
+        // 032: publisher parametresi GENERİK `marka` facet'ine bakar (kitapta marka = yayınevi; tüm
+        // tiplerde ortak key) — eski BOOK `publisher` key'i artefaktta yok.
+        AddFacetTextClause(clauses, "marka", request.Publisher);
         AddFacetTextClause(clauses, "author", request.Author);
 
         // 3. Price range — kapalı [min TO max] / açık >= / <=. Invariant '.' ondalık (010).
@@ -52,9 +55,9 @@ public static class SearchPredicateBuilder
         // @@@ DIŞI SQL predicate'ler (parametreli). Executor `{Column} {Op} (${n})` kurar (Negate → NOT).
         var sqlFilters = new List<SqlFilter>();
 
-        // ExcludePublisher — publisher facet'inde TAM kanonik değer dışlama (NOT ?|).
+        // ExcludePublisher — marka facet'inde TAM kanonik değer dışlama (NOT ?|; 032: publisher→marka).
         if (!string.IsNullOrWhiteSpace(request.ExcludePublisher))
-            sqlFilters.Add(new SqlFilter($"data->'Facets'->'publisher'->'{JsonValues}'", "?|",
+            sqlFilters.Add(new SqlFilter("data->'Facets'->'marka'", "?|",
                 new[] { request.ExcludePublisher.Trim() }, Negate: true));
 
         // 030: generik facet filtreleri — her key bir `?|` (alan içi OR); alanlar arası AND.
@@ -62,7 +65,7 @@ public static class SearchPredicateBuilder
             foreach (var (key, values) in request.Facets)
             {
                 if (!SafeKey.IsMatch(key) || values is not { Count: > 0 }) continue;
-                sqlFilters.Add(new SqlFilter($"data->'Facets'->'{key}'->'{JsonValues}'", "?|", values.ToArray()));
+                sqlFilters.Add(new SqlFilter($"data->'Facets'->'{key}'", "?|", values.ToArray()));
             }
 
         // 030: kategori-düğümü üyeliği (CategoryIds liste alanı).
@@ -82,7 +85,7 @@ public static class SearchPredicateBuilder
     {
         if (string.IsNullOrWhiteSpace(name)) return;
         foreach (var t in Bm25Terms.Extract(name))
-            clauses.Add($"data.Facets.{key}.{JsonValues}:{t}");
+            clauses.Add($"data.Facets.{key}:{t}");
     }
 
     private static void AddRange(List<string> clauses, string field, string? min, string? max)

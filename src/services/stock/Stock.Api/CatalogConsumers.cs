@@ -1,12 +1,11 @@
 namespace Stock.Api;
 
-// 010/021: Catalog'un ProductAdded event'ini tüketir (kaynak=Catalog → conventions kaynak-adı kuralı).
-// Yeni ürün doğunca stok defteri açar. 021 ikili sinyal (HİZALI): message.InStock=false (Kitapyurdu
-// "SATIŞ YOK*") → adet 0 (tükenmiş, katalogda görünür ama satılamaz); true → rastgele 20-50. Bayrak/
-// adet asla çelişmez. Gerçek adet İTHAL edilmez (Excel stok %97 boş). StockChanged yayar → Catalog
+// 010/021/032: Catalog'un ProductAdded event'ini tüketir (kaynak=Catalog → conventions kaynak-adı kuralı).
+// Yeni ürün doğunca stok defteri açar. 032: adet KARARI import'ta — event InitialStock taşır, burada
+// aynen yazılır (0 = tükenmiş, katalogda görünür ama satılamaz). 021'in InStock bool'u + rastgele
+// 20-50 dalı KALDIRILDI (yayıncısız dönemde kontrat sadeleşti). StockChanged yayar → Catalog
 // stok kopyası → IsSalable. Idempotent: ProductId için kayıt zaten varsa atlar (re-delivery mükerrer
-// açmaz). Rastgele ALTYAPIDA; StockItem.Create deterministik (İlke VI). Wolverine *Consumers (çoğul)
-// adını keşfetMEZ → MessagingExtensions IncludeType ZORUNLU.
+// açmaz). Wolverine *Consumers (çoğul) adını keşfetMEZ → MessagingExtensions IncludeType ZORUNLU.
 // ATOMISİTE: [Transactional] + metot-param IMessageBus → StockItem yazımı ile StockChanged publish
 // AYNI commit'te (Marten outbox). Elle SaveChangesAsync YOK; ctor-injected bus da YOK (kök publisher
 // enlist etmezdi). Crash penceresi kapalı: ya ikisi de olur ya hiçbiri (kayıp StockChanged → kalıcı 0 stok).
@@ -21,7 +20,7 @@ public class CatalogConsumers
         if (exists)
             return; // ürün başına tek kayıt (idempotent)
 
-        var quantity = message.InStock ? Random.Shared.Next(20, 51) : 0; // satışta 20-50; tükenmiş 0
+        var quantity = message.InitialStock; // karar import'ta (032 seed tablosu); 0 = tükenmiş
         var created = StockItem.Create(message.ProductId, quantity);
         if (!created.IsSuccess)
             throw new InvalidOperationException(

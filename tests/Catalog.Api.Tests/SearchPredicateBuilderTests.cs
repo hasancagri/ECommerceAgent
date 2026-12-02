@@ -1,6 +1,7 @@
 namespace Catalog.Api.Tests;
 
-// 030: generik predicate — facet sözlüğü (`data->'Facets'->'<key>'->'$values'`), yazar/yayınevi facet
+// 030/032: generik predicate — facet sözlüğü DÜZ jsonb dizi (`data->'Facets'->'<key>'`; $values YOK —
+// dict-içi listeler sarmasız; CategoryIds property-listesi $values'LI kalır), yazar/yayınevi facet
 // metni, Negate'li dışlama. 021 dersi sürer: facet filtreleri `@@@` DIŞI jsonb.
 public class SearchPredicateBuilderTests
 {
@@ -21,7 +22,7 @@ public class SearchPredicateBuilderTests
         p.PdbClause.ShouldNotBeNull();
         p.PdbClause.ShouldContain("data.Name:mizahi");
         p.PdbClause.ShouldContain("data.Description:mizahi");
-        p.PdbClause.ShouldContain("data.Facets.mood.$values:mizahi");
+        p.PdbClause.ShouldContain("data.Facets.mood:mizahi");
     }
 
     [Fact]
@@ -30,8 +31,8 @@ public class SearchPredicateBuilderTests
         // Bm25Terms min-uzunluk 3: "Fyodor Dostoyevski" → iki token da facet yoluna düşer.
         var p = SearchPredicateBuilder.Build(new SearchRequest(Author: "Fyodor Dostoyevski"));
         p.PdbClause.ShouldNotBeNull();
-        p.PdbClause.ShouldContain("data.Facets.author.$values:fyodor");
-        p.PdbClause.ShouldContain("data.Facets.author.$values:dostoyevski");
+        p.PdbClause.ShouldContain("data.Facets.author:fyodor");
+        p.PdbClause.ShouldContain("data.Facets.author:dostoyevski");
     }
 
     [Fact]
@@ -39,7 +40,7 @@ public class SearchPredicateBuilderTests
     {
         var p = SearchPredicateBuilder.Build(new SearchRequest(Publisher: "Can"));
         p.PdbClause.ShouldNotBeNull();
-        p.PdbClause.ShouldContain("data.Facets.publisher.$values:can");
+        p.PdbClause.ShouldContain("data.Facets.marka:can");
     }
 
     [Fact]
@@ -47,7 +48,7 @@ public class SearchPredicateBuilderTests
     {
         var p = SearchPredicateBuilder.Build(new SearchRequest(ExcludePublisher: "Can Yayınları"));
         var f = p.SqlFilters.Single();
-        f.Column.ShouldBe("data->'Facets'->'publisher'->'$values'");
+        f.Column.ShouldBe("data->'Facets'->'marka'");
         f.Op.ShouldBe("?|");
         f.Negate.ShouldBeTrue();
         ((string[])f.Value).ShouldBe(new[] { "Can Yayınları" });
@@ -63,8 +64,8 @@ public class SearchPredicateBuilderTests
         };
         var p = SearchPredicateBuilder.Build(new SearchRequest(Facets: facets));
         p.SqlFilters.Count.ShouldBe(2);
-        p.SqlFilters.ShouldContain(f => f.Column == "data->'Facets'->'genre'->'$values'" && f.Op == "?|");
-        p.SqlFilters.ShouldContain(f => f.Column == "data->'Facets'->'mood'->'$values'" && f.Op == "?|");
+        p.SqlFilters.ShouldContain(f => f.Column == "data->'Facets'->'genre'" && f.Op == "?|");
+        p.SqlFilters.ShouldContain(f => f.Column == "data->'Facets'->'mood'" && f.Op == "?|");
         p.PdbClause.ShouldBeNull(); // facet filtreleri @@@ DIŞI (021 dersi)
     }
 

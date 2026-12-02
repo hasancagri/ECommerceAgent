@@ -95,6 +95,19 @@ builder.Services.AddSingleton(sp =>
 // fark etmez (kendi tablosunu DDL kurar; worker ilk tick'te tablo hazır olana dek boş döner, sonra dolar).
 builder.Services.AddHostedService<Catalog.Api.Process.EmbeddingBackfillWorker>();
 
+// 032: tip şemaları açılış tohumu — insan-onaylı artefakttan, idempotent (tip adı varsa dokunmaz);
+// bozuk artefakt açılışı DURDURUR (fail-fast).
+builder.Services.AddHostedService<Catalog.Api.Domains.ProductTypes.ProductTypeSeeder>();
+
+// 032: generik import anahtarı (Enabled default false — worker koşmaz; tek seferlik yük). Tüketici düz T.
+builder.Services.AddOptions<Catalog.Api.Import.ImportOptions>()
+    .BindConfiguration(nameof(Catalog.Api.Import.ImportOptions));
+builder.Services.AddSingleton(sp =>
+    sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Catalog.Api.Import.ImportOptions>>().Value);
+
+// 032: import worker — SEEDER'DAN SONRA kayıt (hosted service sırası: şemalar önce doğar).
+builder.Services.AddHostedService<Catalog.Api.Import.ImportWorker>();
+
 // 018: arama şema nesneleri (ParadeDB pg_search eklenti + BM25 index; 018 söküm: embedding tablo/HNSW
 // idempotent DROP). AddCatalogMarten'DEN SONRA kaydedilir → Marten'in şema-apply hosted service'inden
 // SONRA koşar (mt_doc_product kurulmuş olur); idempotent ham DDL.

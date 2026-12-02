@@ -50,7 +50,7 @@ public static class GetBook
                 Isbn = product.Gtin,
                 Title = product.Name,
                 Authors = string.Join(", ", product.GetFacetValues("author")),
-                Publisher = product.GetFacetValues("publisher").FirstOrDefault(),
+                Publisher = product.GetFacetValues("marka").FirstOrDefault(),
                 Price = product.Price?.Amount,
                 DiscountRate = product.DiscountRate,
                 StockCount = product.StockCount,

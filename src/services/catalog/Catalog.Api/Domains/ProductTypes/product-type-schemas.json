@@ -1,0 +1,3342 @@
+{
+  "version": "2026-12-02",
+  "types": [
+    {
+      "name": "BOOK",
+      "sector": "kitap",
+      "attributes": [
+        {
+          "key": "language",
+          "sourceKey": "Basım Dili",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": true,
+          "values": [
+            "Türkçe",
+            "İngilizce",
+            "Kürtçe",
+            "Latince",
+            "Fransızca",
+            "Almanca",
+            "İspanyolca",
+            "Osmanlıca",
+            "Yunanca"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "year",
+          "sourceKey": "Basım Yılı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "2019",
+            "2022",
+            "2018",
+            "2021",
+            "2026",
+            "2024",
+            "2023",
+            "2025",
+            "2017",
+            "2020",
+            "2000",
+            "2015",
+            "2016",
+            "2014",
+            "2013",
+            "2012",
+            "2011",
+            "2010",
+            "2008",
+            "2009",
+            "2007",
+            "2006",
+            "2002",
+            "2003",
+            "2005",
+            "2001",
+            "2004",
+            "1999",
+            "1998",
+            "1997",
+            "1995",
+            "1996",
+            "1994",
+            "1993",
+            "1991",
+            "1992",
+            "1990",
+            "1985",
+            "1989",
+            "1986",
+            "1987",
+            "1988",
+            "1930",
+            "1984",
+            "1983",
+            "1981",
+            "1982"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "binding",
+          "sourceKey": "Cilt Bilgisi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Karton Kapak",
+            "Ciltli",
+            "Kendinden Kapak",
+            "Plastik"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "genre",
+          "sourceKey": "Tür",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "roman",
+            "inceleme/araştırma",
+            "çocuk resimli kitap",
+            "öykü",
+            "tarih anlatısı",
+            "şiir",
+            "deneme",
+            "çizgi roman/grafik roman",
+            "başvuru/kılavuz/ders",
+            "düşünce/felsefe yazısı",
+            "otobiyografi/anı",
+            "tiyatro/oyun",
+            "biyografi",
+            "antoloji/derleme",
+            "gezi yazısı",
+            "günlük/mektup",
+            "diğer",
+            "röportaj/söyleşi",
+            "novella/uzun öykü",
+            "belirsiz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "audience",
+          "sourceKey": "Seviye",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "yetişkin-giriş",
+            "yetişkin-orta",
+            "yetişkin-ileri",
+            "çocuk (4-6)",
+            "çocuk (7-10)",
+            "belirsiz",
+            "çocuk (10-12)",
+            "genç yetişkin",
+            "çocuk (0-3)",
+            "yetişkin-ileri/akademik",
+            "okul öncesi (0–6)",
+            "çocuk (7–12)",
+            "genç (13–17)"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "author",
+          "sourceKey": "Yazar",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "pages",
+          "sourceKey": "Sayfa Sayısı",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "theme",
+          "sourceKey": "Konu",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "translator",
+          "sourceKey": "Çevirmen",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "mood",
+          "sourceKey": "Ton",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    },
+    {
+      "name": "APPAREL",
+      "sector": "giyim",
+      "attributes": [
+        {
+          "key": "beden",
+          "sourceKey": "(Varyantlar)",
+          "role": "Variant",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "40",
+            "42",
+            "38",
+            "44",
+            "M",
+            "L",
+            "S",
+            "XL",
+            "46",
+            "36",
+            "48",
+            "XS",
+            "6-9 AY",
+            "9-12 AY",
+            "12-18 AY",
+            "2XL",
+            "50",
+            "18-24 AY",
+            "3-6 AY",
+            "34",
+            "52",
+            "S/M",
+            "L/XL",
+            "0-3 AY",
+            "3XL",
+            "54",
+            "4XL",
+            "2-3 YAŞ",
+            "3 YAŞ",
+            "3-4 YAŞ",
+            "4-5 YAŞ",
+            "24-36 AY",
+            "2 YAŞ",
+            "56",
+            "1 YAŞ",
+            "5-6 YAŞ",
+            "9 AY",
+            "4 YAŞ",
+            "2XL-3XL",
+            "YENI DOĞAN",
+            "6 AY",
+            "12 AY",
+            "2XL/3XL",
+            "1",
+            "1-3 AY",
+            "2",
+            "40-42",
+            "42-44",
+            "5XL",
+            "18 AY",
+            "5 YAŞ",
+            "46-48",
+            "44-46",
+            "6-12 AY",
+            "38-40",
+            "48-50",
+            "58",
+            "36-38",
+            "STANDART",
+            "XXS",
+            "3 AY",
+            "3",
+            "24 AY",
+            "32",
+            "0-6 AY",
+            "50-52",
+            "9-12",
+            "1-2 YAŞ",
+            "4",
+            "0-1 AY",
+            "7-8 YAŞ",
+            "52-54",
+            "6XL",
+            "2-4 YAŞ",
+            "6",
+            "6-7 YAŞ",
+            "6 YAŞ",
+            "M/L",
+            "54-56",
+            "36 AY"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kumas",
+          "sourceKey": "Kumaş Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Dokuma",
+            "Örme",
+            "Triko",
+            "Denim",
+            "Dantel",
+            "Suni Deri",
+            "Krep",
+            "Polyester",
+            "Saten",
+            "Tül",
+            "Modal",
+            "Jarse",
+            "Keten",
+            "İpek",
+            "Tencel"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "materiyal",
+          "sourceKey": "Materyal",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kalip",
+          "sourceKey": "Kalıp",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kol_boyu",
+          "sourceKey": "Kol Boyu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Uzun",
+            "Kısa",
+            "Kolsuz",
+            "Askılı",
+            "Truvakar Kol",
+            "Omzu Açık",
+            "İspanyol Kol",
+            "Tek Kol",
+            "Askısız"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "persona",
+          "sourceKey": "Persona",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Fashion Forward",
+            "Cool & Comfort",
+            "Feminine",
+            "Sexy",
+            "Young",
+            "Smart",
+            "Smart/Office",
+            "Office",
+            "None Persona",
+            "Ageless",
+            "Traditional",
+            "Childish"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kol_tipi",
+          "sourceKey": "Kol Tipi",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "desen",
+          "sourceKey": "Desen",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "renk",
+          "sourceKey": "Renk",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Siyah",
+            "Çok Renkli",
+            "Kahverengi",
+            "Lacivert",
+            "Bordo",
+            "Beyaz",
+            "Bej",
+            "Pembe",
+            "Ekru",
+            "Mavi",
+            "Gri",
+            "Yeşil",
+            "Kırmızı",
+            "Haki",
+            "Mor",
+            "Sarı",
+            "Krem",
+            "Turuncu",
+            "Altın",
+            "Metalik",
+            "Turkuaz",
+            "Gümüş",
+            "Şeffaf"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "yaka",
+          "sourceKey": "Yaka Tipi",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kapama",
+          "sourceKey": "Kapama Şekli",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "urun_detayi",
+          "sourceKey": "Ürün Detayı",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "cep",
+          "sourceKey": "Cep",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Cepsiz",
+            "Çift cepli",
+            "Gizli",
+            "Cepli",
+            "Fleto Cep",
+            "Dekoratif",
+            "Chino",
+            "Çift Kapaklı",
+            "Kargo Cepli"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "koleksiyon",
+          "sourceKey": "Koleksiyon",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kalinlik",
+          "sourceKey": "Kalınlık",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Orta",
+            "İnce",
+            "Kalın",
+            "Çok Kalın"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "astar",
+          "sourceKey": "Astar Durumu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Astarsız",
+            "Astarlı"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "boy",
+          "sourceKey": "Boy",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "siluet",
+          "sourceKey": "Siluet",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "ortam",
+          "sourceKey": "Ortam",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "dokuma",
+          "sourceKey": "Dokuma Tipi",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "ek_ozellik",
+          "sourceKey": "Ek Özellik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "baski",
+          "sourceKey": "Baskı/Nakış Tekniği",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kemer",
+          "sourceKey": "Kemer/Kuşak Durumu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Kemersiz",
+            "Kemerli",
+            "Kuşaklı",
+            "Bağcıklı",
+            "Yok",
+            "Var"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "surdurulebilirlik",
+          "sourceKey": "Sürdürülebilirlik Detayı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Hayır",
+            "Evet",
+            "Organik",
+            "Recycle+Organik",
+            "Recycle"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "paket",
+          "sourceKey": "Paket İçeriği",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kap",
+          "sourceKey": "Kap",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Kapsız",
+            "Kaplı"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sezon",
+          "sourceKey": "Sezon",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Tüm Sezonlar",
+            "Kış",
+            "Yaz",
+            "İlkbahar / Sonbahar"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "mensei",
+          "sourceKey": "Menşei",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kutu",
+          "sourceKey": "Kutu Durumu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Kutu yok",
+            "Kutulu"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "urun_tipi",
+          "sourceKey": "Ürün Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Düz",
+            "Baskılı",
+            "İpliği Boyalı",
+            "Şardonlu",
+            "Yırtıklı",
+            "2 in 1"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "bel",
+          "sourceKey": "Bel",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Normal Bel",
+            "Yüksek Bel",
+            "Lastikli",
+            "Düşük Bel",
+            "Süper Yüksek Bel"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "paca",
+          "sourceKey": "Paça Tipi",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "parca",
+          "sourceKey": "Parça Sayısı",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "materyal bileşeni",
+          "sourceKey": "Materyal Bileşeni",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "yıkama talimatı",
+          "sourceKey": "Yıkama Talimatı",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    },
+    {
+      "name": "ELECTRONICS",
+      "sector": "elektronik",
+      "attributes": [
+        {
+          "key": "ram",
+          "sourceKey": "Ram (Sistem Belleği)",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1 GB",
+            "2 GB",
+            "4 GB",
+            "8 GB",
+            "12 GB",
+            "16 GB",
+            "24 GB",
+            "32 GB",
+            "36 GB",
+            "40 GB",
+            "48 GB",
+            "64 GB",
+            "80 GB",
+            "96 GB",
+            "128 GB",
+            "192 GB",
+            "256 GB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "islemci",
+          "sourceKey": "İşlemci Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "AMD",
+            "AMD Ryzen 3",
+            "AMD Ryzen 5",
+            "AMD Ryzen 7",
+            "AMD Ryzen 9",
+            "AMD Ryzen AI 5",
+            "AMD Ryzen AI 7",
+            "AMD Ryzen AI 9",
+            "Apple M1 Pro",
+            "Apple M5",
+            "Apple M5 Pro",
+            "Apple M4",
+            "Apple M4 Pro",
+            "Intel Core 3",
+            "Intel Core 5",
+            "Intel Core 7",
+            "Intel Core 9",
+            "Intel Core i3",
+            "Intel Core i5",
+            "Intel Core i7",
+            "Intel Core i9",
+            "Intel Core Ultra 5",
+            "Intel Core Ultra 7",
+            "Intel Core Ultra 9",
+            "Intel Xeon"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ssd",
+          "sourceKey": "SSD Kapasitesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "16 GB",
+            "32 GB",
+            "128 GB",
+            "256 GB",
+            "512 GB",
+            "1 TB",
+            "2 TB",
+            "4 TB",
+            "6 TB",
+            "8 TB",
+            "10 TB",
+            "16 TB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "isletim",
+          "sourceKey": "İşletim Sistemi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Android",
+            "Free Dos",
+            "Linux",
+            "Mac Os",
+            "Ubuntu",
+            "Windows",
+            "iOS"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ekran_karti",
+          "sourceKey": "Ekran Kartı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "AMD Radeon",
+            "Dahili Ekran Kartı",
+            "Intel HD Graphics",
+            "Intel UHD Graphics",
+            "Nvidia GeForce GTX",
+            "Nvidia GeForce RTX"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hdd",
+          "sourceKey": "Hard Disk Kapasitesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "HDD Yok",
+            "128 GB",
+            "256 GB",
+            "500 GB",
+            "512 GB",
+            "1 TB",
+            "2 TB",
+            "4 TB",
+            "10 TB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "garanti",
+          "sourceKey": "Garanti Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Resmi Distribütör Garantili",
+            "İthalatçı Garantili",
+            "Lenovo Türkiye Garantili",
+            "Asus Türkiye Garantili",
+            "Casper Türkiye Garantili",
+            "Dell Türkiye Garantili",
+            "HP Türkiye Garantili",
+            "MSI Türkiye Garantili"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ekran_boyutu",
+          "sourceKey": "Ekran Boyutu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "6 inç ve altı",
+            "10 inç",
+            "11 inç",
+            "13 inç",
+            "14 inç",
+            "15 inç",
+            "15,6 inç",
+            "16 inç",
+            "17 inç",
+            "18 inç",
+            "19 inç",
+            "21,5 inç",
+            "22 inç",
+            "23,6 inç",
+            "24 inç",
+            "27 inç",
+            "48 inç"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "cozunurluk",
+          "sourceKey": "Çözünürlük",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1024 x 600",
+            "1366 x 768",
+            "1920 x 1080",
+            "1920 x 1200",
+            "2560 x 1440",
+            "2560 x 1600",
+            "2880 x 1800",
+            "3840 x 2160",
+            "4K"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kullanım",
+          "sourceKey": "Kullanım Amacı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Ev - Okul",
+            "Ofis - İş",
+            "Oyun",
+            "Tasarım"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "agirlik",
+          "sourceKey": "Cihaz Ağırlığı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "2 kg ve altı",
+            "2 - 4 kg",
+            "4 kg ve üzeri",
+            "5-10 kg"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "süresi",
+          "sourceKey": "Şarjlı Kullanım Süresi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "3 Saat ve Altı",
+            "4-6 Saat",
+            "5-6 Saat",
+            "6 Saat ve Üstü",
+            "Kablolu"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "yenileme",
+          "sourceKey": "Ekran Yenileme Hızı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "60 Hz",
+            "75 Hz",
+            "90 Hz",
+            "120 Hz",
+            "144 Hz",
+            "165 Hz",
+            "240 Hz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ekran_karti_tipi",
+          "sourceKey": "Ekran Kartı Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Dahili",
+            "Harici"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ekran_karti_hafizasi",
+          "sourceKey": "Ekran Kartı Hafızası",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "4 GB ve altı",
+            "6 GB",
+            "8 GB",
+            "12 GB",
+            "16 GB",
+            "24 GB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "islemci_nesli",
+          "sourceKey": "İşlemci Nesli",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1. Nesil",
+            "2. Nesil",
+            "3. Nesil",
+            "4. Nesil",
+            "5. Nesil",
+            "6. Nesil",
+            "7. Nesil",
+            "8. Nesil",
+            "9. Nesil",
+            "10. Nesil",
+            "11. Nesil",
+            "12. Nesil",
+            "13. Nesil",
+            "14. Nesil"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "cekirdek_sayisi",
+          "sourceKey": "İşlemci Çekirdek Sayısı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1",
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12+",
+            "14",
+            "16",
+            "20",
+            "24"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "dokunmatik",
+          "sourceKey": "Dokunmatik Ekran",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "panel",
+          "sourceKey": "Panel Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "IPS",
+            "TN",
+            "OLED",
+            "VA",
+            "Mini LED",
+            "LED",
+            "WUXGA",
+            "LCD"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ram_tipi",
+          "sourceKey": "Ram (Sistem Belleği) Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "DDR1",
+            "DDR2",
+            "DDR3",
+            "DDR4",
+            "DDR5",
+            "LPDDR4",
+            "LPDDR4X",
+            "LPDDR5",
+            "LPDDR5X"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "arttirilebilir_bellek",
+          "sourceKey": "Arttırılabilir Azami Bellek",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "4 GB",
+            "8 GB",
+            "16 GB",
+            "32 GB",
+            "40 GB",
+            "64 GB",
+            "128 GB",
+            "192 GB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "temel_hiz",
+          "sourceKey": "Temel İşlemci Hızı (GHz)",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1.0",
+            "1.2",
+            "1.3",
+            "1.4",
+            "1.5",
+            "1.6",
+            "1.7",
+            "1.8",
+            "1.9",
+            "2.0",
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8",
+            "2.9",
+            "3.0",
+            "3.1",
+            "3.2",
+            "3.3",
+            "3.4",
+            "3.5",
+            "3.6",
+            "3.7",
+            "3.8",
+            "3.9",
+            "4.0",
+            "4.1",
+            "4.2",
+            "4.3",
+            "4.4",
+            "4.5",
+            "4.6",
+            "4.7",
+            "4.8",
+            "4.9",
+            "5.0",
+            "5.1",
+            "5.2",
+            "5.3",
+            "5.4",
+            "5.5"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "maksimum_hiz",
+          "sourceKey": "Maksimum İşlemci Hızı (GHz)",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1.0",
+            "1.1",
+            "1.2",
+            "1.3",
+            "1.4",
+            "1.5",
+            "1.6",
+            "1.7",
+            "1.8",
+            "1.9",
+            "2.0",
+            "2.1",
+            "2.2",
+            "2.3",
+            "2.4",
+            "2.5",
+            "2.6",
+            "2.7",
+            "2.8",
+            "2.9",
+            "3.0",
+            "3.1",
+            "3.2",
+            "3.3",
+            "3.4",
+            "3.5",
+            "3.6",
+            "3.7",
+            "3.8",
+            "3.9",
+            "4.0",
+            "4.1",
+            "4.2",
+            "4.3",
+            "4.4",
+            "4.5",
+            "4.6",
+            "4.7",
+            "4.8",
+            "4.9",
+            "5.0",
+            "5.1",
+            "5.2",
+            "5.3",
+            "5.4",
+            "5.5"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "optik_surucu",
+          "sourceKey": "Optik Sürücü Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yok",
+            "DVD RW",
+            "DVD Okuyucu",
+            "DVD Yazıcı",
+            "DVD Dual Yazıcı",
+            "Blu-Ray Okuyucu"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "baglantilar",
+          "sourceKey": "Bağlantılar",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "USB",
+            "Bluetooth",
+            "HDMI",
+            "Type-C",
+            "Wi-Fi",
+            "VGA"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "klavye",
+          "sourceKey": "Klavye",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Q Türkçe",
+            "Q Türkçe + Numerik",
+            "Q Türkçe (Aydınlatmalı)",
+            "Q Türkçe (RGB Aydınlatmalı)",
+            "Q İngilizce"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ekran_karti_bellek_tipi",
+          "sourceKey": "Ekran Kartı Bellek Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Dahili",
+            "GDDR5",
+            "GDDR6",
+            "GDDR7",
+            "DDR3",
+            "DDR4",
+            "DDR5"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "cozunurluk_standarti",
+          "sourceKey": "Çözünürlük Standartı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Full HD",
+            "WUXGA",
+            "QHD",
+            "4K",
+            "HD Ready"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "garanti_suresi",
+          "sourceKey": "Garanti Süresi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1 Yıl",
+            "2 Yıl",
+            "3 Yıl",
+            "4 Yıl",
+            "5 Yıl",
+            "Garantisiz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "mensai",
+          "sourceKey": "Menşei",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "CN",
+            "TR",
+            "TW",
+            "US",
+            "DE",
+            "JP"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "dayaniklilik",
+          "sourceKey": "Suya/Toza Dayanıklılık",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hizli_sarj",
+          "sourceKey": "Hızlı Şarj",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "parmak_izi",
+          "sourceKey": "Parmak İzi Okuyucu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "tamir_edilebilirlik",
+          "sourceKey": "Tamir Edilebilirlik",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Tamir Edilebilir",
+            "Tamir Edilmez",
+            "Yetkili Servis ile Tamiri Gerekir"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ozellik",
+          "sourceKey": "Özellik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "ekran_karti_gucu",
+          "sourceKey": "Ekran Kartı Gücü",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "45W",
+            "60W",
+            "65W",
+            "70W",
+            "75W",
+            "80W",
+            "85W",
+            "90W",
+            "95W",
+            "100W",
+            "105W",
+            "110W",
+            "120W",
+            "125W",
+            "135W",
+            "140W",
+            "150W",
+            "175W",
+            "115W"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "renk",
+          "sourceKey": "Renk",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Siyah",
+            "Beyaz",
+            "Gri",
+            "Mavi",
+            "Kırmızı",
+            "Pembe",
+            "Yeşil",
+            "Turuncu",
+            "Mor",
+            "Altın",
+            "Gümüş"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kapasite",
+          "sourceKey": "Kapasite",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Belirtilmemiş",
+            "128 GB",
+            "256 GB",
+            "512 GB",
+            "1 TB",
+            "2 TB",
+            "4 TB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "power_supply",
+          "sourceKey": "Power Supply",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "120W",
+            "180 - 250 W",
+            "250 - 350 W",
+            "350 - 500 W",
+            "500 W ve üstü"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "islemci_frekansi",
+          "sourceKey": "İşlemci Frekansı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1.0 GHz altı",
+            "1.0 - 1.5 GHz",
+            "2.0 - 2.4 GHz",
+            "2.5 - 3.0 GHz",
+            "3.0 GHz üstü"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hdmi",
+          "sourceKey": "HDMI",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "suya_ter_dayaniklilik",
+          "sourceKey": "Suya/Tere Dayanıklılık",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "coklu_baglantı",
+          "sourceKey": "Çoklu Bağlantı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "dinleme_suresi",
+          "sourceKey": "Dinleme Süresi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "2 Saat",
+            "3 Saat",
+            "5 Saat",
+            "5-10 Saat",
+            "10+ Saat",
+            "Süresiz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "soket_tipi",
+          "sourceKey": "Soket Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "LGA 1700",
+            "LGA 1151",
+            "LGA 1155",
+            "LGA 1200",
+            "AM4"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sivi_soğutma",
+          "sourceKey": "Sıvı Soğutma",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ssd_teknolojisi",
+          "sourceKey": "SSD Teknolojisi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Gen 3",
+            "Gen 4",
+            "Gen 3.2"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "optik_surucu_destegi",
+          "sourceKey": "Optik Sürücü Desteği",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sabit_disk",
+          "sourceKey": "Sabit Disk",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Belirtilmemiş",
+            "1 TB",
+            "512 GB",
+            "825 GB",
+            "2 TB"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "dijital_surumu",
+          "sourceKey": "Dijital Sürüm",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "bluetooth",
+          "sourceKey": "Bluetooth",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "model",
+          "sourceKey": "Model",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Slim",
+            "Standart",
+            "Pro"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kol_sayisi",
+          "sourceKey": "Kol Sayısı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Tek Kollu",
+            "İki Kollu"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "i̇şlemci modeli",
+          "sourceKey": "İşlemci Modeli",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    },
+    {
+      "name": "HOME",
+      "sector": "ev",
+      "attributes": [
+        {
+          "key": "garanti",
+          "sourceKey": "Garanti Süresi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "2 Yıl",
+            "3 Yıl",
+            "6 Yıl",
+            "1 Yıl",
+            "5 Yıl",
+            "7 Yıl",
+            "4 Yıl",
+            "6 Ay",
+            "Belirtilmemiş",
+            "Garantisiz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ses",
+          "sourceKey": "Ses Seviyesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "71 Dba - 80 Dba",
+            "61 Dba - 70 Dba",
+            "51 Dba - 60 Dba",
+            "81 Dba - 90 Dba",
+            "5 Dba - 10 Dba",
+            "41 Dba - 50 Dba",
+            "11 Dba - 20 Dba",
+            "31 Dba - 40 Dba",
+            "21 Dba - 30 Dba",
+            "90 Dba Üstü"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "garanti_tipi",
+          "sourceKey": "Garanti Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Resmi Distribütör Garantili",
+            "İthalatçı Garantili",
+            "Goldmaster Garantili",
+            "Üretici Garantili",
+            "Arçelik Garantili",
+            "Philips TR Garantili",
+            "Beko Garantili",
+            "Grundig Garantili",
+            "Yok",
+            "KVK Garantili",
+            "Awox Garantili"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ozellik",
+          "sourceKey": "Özellik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "sarz_suresi",
+          "sourceKey": "Şarjlı Kullanım Süresi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "30 - 60 dk",
+            "Kablolu",
+            "1-2 Saat",
+            "0 - 30 dk",
+            "2-3 Saat",
+            "7 Gün",
+            "70 dk",
+            "4-6 Saat"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "uygulama_kontrol",
+          "sourceKey": "Uygulama Üzerinden Kontrol",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yok",
+            "Var",
+            "Belirtilmemiş"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hazne",
+          "sourceKey": "Hazne Kapasitesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "0-250 L",
+            "1500+ L",
+            "500-1000 L",
+            "250-500 L",
+            "500+ ml",
+            "1000-1500 L",
+            "Belirtilmemiş",
+            "250-500 ml",
+            "0-250 ml",
+            "2-5 L",
+            "5+ L"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "frekans",
+          "sourceKey": "Frekans",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "50 Hz / 60 Hz",
+            "50 Hz",
+            "60 Hz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "voltaj",
+          "sourceKey": "Voltaj",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "220 - 240 V",
+            "Belirtilmemiş",
+            "380 V"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "mensai",
+          "sourceKey": "Menşei",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "tamir",
+          "sourceKey": "Tamir Edilebilirlik",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yetkili Servis ile Tamiri Gerekir.",
+            "Tamir Edilebilir, Satıcı ile İletişime Geçiniz.",
+            "Tamir Edilmez."
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "renk",
+          "sourceKey": "Renk",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "guc_watt",
+          "sourceKey": "Güç (Watt)",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "isi_ayari",
+          "sourceKey": "Isı Ayarı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "5 Kademeli",
+            "1 Kademe",
+            "4 Kademeli",
+            "3 Kademeli",
+            "2 Kademeli",
+            "6 Kademeli",
+            "12 Kademeli",
+            "7 Kademeli",
+            "8 Kademeli"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "bakim_gida",
+          "sourceKey": "Bakım Talimatları (Gıda Temas)",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Ürünün kullanım ömrünü korumak için ürüne özel bakım talimatlarını takip ediniz.",
+            "Gıda ile temas güvenlidir.",
+            "Elde yıkanmalıdır.",
+            "Bulaşık makinesinde yıkanabilir.",
+            "Bulaşık makinesinde yıkanılamaz.",
+            "Dondurucuda saklanamaz.",
+            "Fırında kullanılabilir.",
+            "Mikrodalga fırında kullanılamaz.",
+            "Mikrodalga fırında kullanılabilir."
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kapasite",
+          "sourceKey": "Kapasite",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "gida_temas",
+          "sourceKey": "Gıda Temas Sembolü",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Evet",
+            "Hayır"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "model",
+          "sourceKey": "Model",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Mekanik",
+            "Narenciye Sıkacağı",
+            "Overlok",
+            "Döküm",
+            "Katı Meyve Sıkacağı",
+            "Nakış"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "guc",
+          "sourceKey": "Güç",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "materyal",
+          "sourceKey": "Materyal",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "ekmek_kapasite",
+          "sourceKey": "Ekmek Dilim Kapasitesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "6+",
+            "2",
+            "4"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "plaka",
+          "sourceKey": "Çıkarılabilir Plaka",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "motor",
+          "sourceKey": "Motor Teknolojisi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "BLDC",
+            "DC",
+            "AC"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sarz_standi",
+          "sourceKey": "Şarj Standı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Duvara Asma Aparatı",
+            "Harici Park İstasyonu"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "el_supurge",
+          "sourceKey": "El Süpürgesi Kullanımı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hepa",
+          "sourceKey": "Hepa Filtre",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "H13",
+            "EPA",
+            "Yok",
+            "H12"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "paket_yukseklik",
+          "sourceKey": "Paket Yükseklik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "paket_genislik",
+          "sourceKey": "Paket Genişlik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "paket_derinlik",
+          "sourceKey": "Paket Derinlik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "zamanlayici",
+          "sourceKey": "Zamanlayıcı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "su_kapasitesi",
+          "sourceKey": "Su Kapasitesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "0-1 L",
+            "1-2 L",
+            "2-3 L",
+            "3+",
+            "Belirtilmemiş"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "tip",
+          "sourceKey": "Tip",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Çift Kapılı",
+            "Tek Kapılı",
+            "Kombi Tipi",
+            "Tezgah Altı",
+            "Gardırop Tipi",
+            "Buhar Kazanlı",
+            "Çekmeceli",
+            "Seyahat Tipi",
+            "Infrared Isıtıcılar"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "otomatik_kapanma",
+          "sourceKey": "Otomatik Kapanma",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hacim",
+          "sourceKey": "Hacim",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "hiz_ayari",
+          "sourceKey": "Hız Ayarı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "6 Kademeli",
+            "Turbo",
+            "3 Kademeli",
+            "5 Kademeli",
+            "2 Kademeli",
+            "4 Kademeli",
+            "1 Kademeli"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "tema_stil",
+          "sourceKey": "Tema / Stil",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Modern",
+            "Klasik",
+            "İskandinav",
+            "Retro",
+            "Country",
+            "Belirtilmemiş"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sesli_ikaz",
+          "sourceKey": "Sesli İkaz",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "tasma_emniyeti",
+          "sourceKey": "Taşma Emniyeti",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "fincan_kapasitesi",
+          "sourceKey": "Fincan Kapasitesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "4 Fincan",
+            "5 Fincan",
+            "6 Fincan",
+            "8 Fincan",
+            "3 Fincan",
+            "1 Fincan",
+            "10 Fincan",
+            "2 Fincan"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "damlama_emniyeti",
+          "sourceKey": "Damlama Emniyeti",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ozel_pisirme",
+          "sourceKey": "Özel Pişirme Modu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "cezve_malzeme",
+          "sourceKey": "Cezve Malzemesi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Plastik",
+            "Çelik"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "otomatik_su",
+          "sourceKey": "Otomatik Su Alımı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yok",
+            "Var"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "set_adeti",
+          "sourceKey": "Set İçerik Adeti",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1",
+            "2",
+            "3'lü",
+            "4'lü",
+            "5",
+            "7+",
+            "6",
+            "6+"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "izgara",
+          "sourceKey": "Izgara Özelliği",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "plaka_kullanimi",
+          "sourceKey": "Plaka Kullanımı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Tek Yönlü",
+            "Çift Yönlü"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "guc_kontrol",
+          "sourceKey": "Güç Kontrolü",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Elektronik",
+            "Mekanik"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hamur_kancasi",
+          "sourceKey": "Hamur Kancası",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "dondurucu",
+          "sourceKey": "Dondurucu Özelliği",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "No Frost",
+            "Dondurucusuz",
+            "Statik",
+            "Low Frost",
+            "Smart Frost",
+            "Less Frost"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kurulum",
+          "sourceKey": "Ücretsiz Kurulum/Montaj",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kurulum_gerekli",
+          "sourceKey": "Kurulum Gerekli mi?",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Evet",
+            "Hayır"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kullanım_sekli",
+          "sourceKey": "Kullanım Şekli",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Solo",
+            "Ankastre"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "yukseklik",
+          "sourceKey": "Yükseklik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "dondurucu_yeri",
+          "sourceKey": "Dondurucu Yeri",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Altta",
+            "Üstte",
+            "Dondurucusuz",
+            "Solda"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "toplam_hacim",
+          "sourceKey": "Toplam Hacim",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "genislik",
+          "sourceKey": "Genişlik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "derinlik",
+          "sourceKey": "Derinlik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "buzluk_tipi",
+          "sourceKey": "Buzluk Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Buzluklu",
+            "Buzluksuz",
+            "Twist",
+            "Kartuşlu",
+            "Kartuşsuz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "maksimum_sikma",
+          "sourceKey": "Maksimum Sıkma Devri",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "1400 d/dk",
+            "1200 d/dk",
+            "1000 d/dk",
+            "600 d/dk",
+            "1100 d/dk",
+            "700 rpm",
+            "800 d/dk",
+            "1500 d/dk",
+            "1600 d/dk"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "kurutma",
+          "sourceKey": "Kurutma Özelliği",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yok",
+            "Var"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "bakim_genel",
+          "sourceKey": "Bakım Talimatları (Genel)",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Ürünün kullanım ömrünü korumak için ürüne özel bakım talimatlarını takip ediniz.",
+            "Nemli bir bezle silin.",
+            "Gıda ile temas için uygun değildir."
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sekil",
+          "sourceKey": "Şekil",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yuvarlak",
+            "Dikdörtgen",
+            "Asimetrik",
+            "Kare"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "uzunluk_diap",
+          "sourceKey": "Uzunluk / Çap",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "10-15 cm",
+            "0-10 cm",
+            "15-20 cm",
+            "25-30 cm",
+            "20-25 cm",
+            "30-40 cm",
+            "40-50 cm",
+            "50+ cm"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "agirlik",
+          "sourceKey": "Ağırlık",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "masa_olcusu",
+          "sourceKey": "Masa Ölçüsü",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "takim_tipi",
+          "sourceKey": "Takım Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Oturma Grubu",
+            "Balkon & Bistro Set",
+            "Masa Seti"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "sandalye_sayisi",
+          "sourceKey": "Sandalye ve Bank Sayısı",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "stil",
+          "sourceKey": "Stil",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    },
+    {
+      "name": "BEAUTY",
+      "sector": "kozmetik",
+      "attributes": [
+        {
+          "key": "kapaticilik",
+          "sourceKey": "Kapatıcılık",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Yüksek",
+            "Orta",
+            "Hafif"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "form",
+          "sourceKey": "Form",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "renk",
+          "sourceKey": "Renk",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Beyaz",
+            "Pembe",
+            "Çok Renkli",
+            "Bej",
+            "Kahverengi",
+            "Siyah",
+            "Kırmızı",
+            "Turuncu",
+            "Bordo",
+            "Yeşil",
+            "Altın",
+            "Gri",
+            "Mavi",
+            "Sarı",
+            "Mor",
+            "Lacivert",
+            "Şeffaf",
+            "Metalik",
+            "Haki",
+            "Krem",
+            "Gümüş",
+            "Ekru",
+            "Turkuaz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "dayaniklilik",
+          "sourceKey": "Suya/Tere Dayanıklılık",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Var",
+            "Yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "mensei",
+          "sourceKey": "Menşei",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kutu",
+          "sourceKey": "Kutu Durumu",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Kutulu",
+            "Kutu yok"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "guvenlik",
+          "sourceKey": "Ürün Güvenliği Bilgisi",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "cilt",
+          "sourceKey": "Cilt Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Tüm Cilt Tipleri",
+            "Yağlı",
+            "Hassas",
+            "Karma",
+            "Kuru",
+            "Atopik"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "gorunum",
+          "sourceKey": "Görünüm",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Mat",
+            "Parlak",
+            "Işıltılı",
+            "Saten",
+            "Metalik",
+            "Renkli",
+            "Belirtilmemiş",
+            "Bronz",
+            "Renksiz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "spf",
+          "sourceKey": "SPF",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Korumasız",
+            "SPF 50 +",
+            "SPF 20 - 40",
+            "SPF 4 - 20",
+            "Belirtilmemiş",
+            "SPF 40 - 45"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "boy",
+          "sourceKey": "Boy",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "bakim",
+          "sourceKey": "Bakım Talimatları (Genel)",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Ürünün kullanım ömrünü korumak için ürüne özel bakım talimatlarını takip ediniz.",
+            "Nemli bir bezle silin.",
+            "Gıda ile temas için uygun değildir."
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "tip",
+          "sourceKey": "Tip",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "firca",
+          "sourceKey": "Fırça Tipi",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kil",
+          "sourceKey": "Kıl Tipi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Sentetik",
+            "Doğal"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "koku",
+          "sourceKey": "Koku Türü",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "refill",
+          "sourceKey": "Refill",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Hayır",
+            "Evet"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "hacim",
+          "sourceKey": "Hacim",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "ek_ozellik",
+          "sourceKey": "Ek Özellik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "koruma",
+          "sourceKey": "Koruma Süresi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "24h",
+            "48h",
+            "72h"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "amac",
+          "sourceKey": "Kullanma Amacı",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "icerik",
+          "sourceKey": "İçerik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "yaslanma",
+          "sourceKey": "Yaşlanma Karşıtı",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Evet",
+            "Hayır"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "set_adeti",
+          "sourceKey": "Set İçerik Adeti",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    },
+    {
+      "name": "TOYS",
+      "sector": "oyuncak",
+      "attributes": [
+        {
+          "key": "piller",
+          "sourceKey": "Piller Kutuya Dahil Mi?",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Evet",
+            "Hayır",
+            "Belirtilmemiş"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "pil-degistirilebilir",
+          "sourceKey": "Pili Değiştirilebilir mi?",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Evet",
+            "Hayır"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "renk",
+          "sourceKey": "Renk",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "yas",
+          "sourceKey": "Yaş",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "pil",
+          "sourceKey": "Pil ile mi çalışır?",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Evet",
+            "Hayır"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "mensai",
+          "sourceKey": "Menşei",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "ozellik",
+          "sourceKey": "Özellik",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "dil",
+          "sourceKey": "Dil",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Türkçe",
+            "Evrensel Dil",
+            "İngilizce",
+            "Almanca",
+            "Arapça"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "paket",
+          "sourceKey": "Paket İçeriği",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "batarya",
+          "sourceKey": "Batarya Türü",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Diğer",
+            "Alkalin",
+            "Çinko-Karbon",
+            "Lityum-iyon",
+            "Alüminyum-iyon"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ürün uyarıları (oyuncak)",
+          "sourceKey": "Ürün Uyarıları (Oyuncak)",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "diğer özellikler",
+          "sourceKey": "Diğer Özellikler",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    },
+    {
+      "name": "GROCERY",
+      "sector": "market",
+      "attributes": [
+        {
+          "key": "kahve_türü",
+          "sourceKey": "(Varyantlar)",
+          "role": "Variant",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Çekirdek Kahve",
+            "Filtre Kahve",
+            "French Press",
+            "Moka Pot",
+            "Kağıt Filtre",
+            "Öğütülmüş Espresso",
+            "V60",
+            "Espresso",
+            "Chemex",
+            "Metal Filtre",
+            "Cold Brew",
+            "Aeropress",
+            "Öğütülmüş",
+            "Syphon",
+            "Bez Filtre",
+            "Tek Ebat"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "mensai",
+          "sourceKey": "Menşei",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "TR",
+            "CN",
+            "IT",
+            "DE",
+            "AD",
+            "IN",
+            "CO",
+            "UM",
+            "BR",
+            "ET",
+            "GT",
+            "BG",
+            "ID",
+            "PL",
+            "IR",
+            "VN",
+            "KE",
+            "MX",
+            "CH",
+            "EG",
+            "HN",
+            "ES",
+            "MY",
+            "SV",
+            "NL",
+            "RW",
+            "TW",
+            "RU",
+            "GR",
+            "GB",
+            "AT",
+            "AE",
+            "SD",
+            "TM",
+            "JM",
+            "NI",
+            "AU",
+            "UG",
+            "VE",
+            "DZ",
+            "MG",
+            "NG",
+            "TN",
+            "PE",
+            "DM",
+            "CZ",
+            "CR",
+            "MA",
+            "KP",
+            "UA",
+            "TK",
+            "SN",
+            "KZ",
+            "SA",
+            "ZA",
+            "PH",
+            "LK",
+            "OM",
+            "CL",
+            "VI",
+            "BO",
+            "US",
+            "YE",
+            "CU",
+            "AR",
+            "XL",
+            "LU"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "alerjen",
+          "sourceKey": "Alerjen Uyarıları",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": true,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "agirlik",
+          "sourceKey": "Ağırlık",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "250 g",
+            "1kg",
+            "500 g",
+            "200 g",
+            "100 g",
+            "50 - 250 gr",
+            "750 g",
+            "150 g",
+            "400 g",
+            "250 - 500 gr",
+            "2000 gr",
+            "50 g",
+            "500 - 1000 gr",
+            "90 gr",
+            "600 gr",
+            "1 kg",
+            "60 g",
+            "450 gr",
+            "125 g",
+            "800 gr",
+            "0 - 100 gr",
+            "225 gr",
+            "40 gr",
+            "20 gr",
+            "30 gr",
+            "175 gr",
+            "13 Gr",
+            "10 Gr",
+            "20 g",
+            "100 - 149 g",
+            "1 L",
+            "75 g",
+            "170 gr",
+            "3000 gr",
+            "70 gr",
+            "0 - 1 kg"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "ek",
+          "sourceKey": "Ek Özellik",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": true,
+          "values": [
+            "Anti Alerjik",
+            "Organik",
+            "Promosyon Paketi"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "form",
+          "sourceKey": "Form",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Sıvı",
+            "Toz"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "guvenlik",
+          "sourceKey": "Ürün Güvenliği Bilgisi",
+          "role": "Facet",
+          "closed": true,
+          "allowsMultiple": false,
+          "values": [
+            "Tehlikeli Değil",
+            "Sınıf 8 Aşındırıcı maddeler",
+            "Sınıf 6.1 Zehirli maddeler",
+            "Sınıf 4.3 Su ile temasta alevlenir maddeler",
+            "Sınıf 9 Muhtelif tehlikeli maddeler ve nesneler",
+            "Sınıf 2 Gazlar",
+            "Sınıf 1 Patlayıcı maddeler ve Nesneler",
+            "Sınıf 3 Alevlenir sıvılar",
+            "Sınıf 4.1 Alevlenir katılar"
+          ],
+          "aliases": {}
+        },
+        {
+          "key": "enerji ve besin değerleri",
+          "sourceKey": "Enerji ve Besin Değerleri",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "marka",
+          "sourceKey": "marka",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        },
+        {
+          "key": "kategori",
+          "sourceKey": "kategori",
+          "role": "Facet",
+          "closed": false,
+          "allowsMultiple": false,
+          "values": [],
+          "aliases": {}
+        }
+      ]
+    }
+  ]
+}

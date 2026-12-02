@@ -5,20 +5,30 @@
 (Amazon PTD deseni — `ProductType`/`AttributeDefinition`) bağlanır; keşif ekseni **şema-kanonik
 facet'ler** (key→values; kapalı sözlük + takma-ad + çoklu-değer). Kitap-DNA'sı (sayfa/dil/cilt/
 taksonomi/WorkKey/Author/Publisher aggregate'leri) 030'da SÖKÜLDÜ — kitap artık BOOK tipinin
-facet'leriyle anlatılır. **Ürün-doğuş yolu ŞU AN YOK** (ImportJobs 030'da söküldü; generik
-import/oluşturma sonraki dilim) — katalog boş, sistem boşla ayakta.
+facet'leriyle anlatılır. **Ürün-doğuş yolu = generik import (032):** insan-onaylı şema artefaktı +
+config-gated worker; 63.8k ürün (7 sektör) bu yoldan doğdu. Elle/REST oluşturma yüzeyi hâlâ yok.
 
 > Duvar dili: 🟦 komut · 🟧 event (⭐ pivotal) · 🟪 policy · 🟨 aggregate · 🟥 hotspot · 🟩 read-model ·
 > ⇨/⇦ BC-arası dikiş. Satır sonu backtick `(…)` = koda köprü. Süreç değişince dosya güncellenir.
 
 ## Süreç
 
-1. 🟪 **BOOK tip şeması tohumlanır** (030) — açılışta idempotent: eski BookTaxonomy'nin 98 kapalı      `(BookTypeSeeder,`
-   değeri (tür 20 · ton 20 · seviye 9 · konu 49) + tek-hedefli takma-adlar BOOK şemasının              ` BookTypeSeedData)`
-   genre/mood/audience/theme facet sözlükleri olur; author/publisher/language serbest-metin facet.
-   Şema kullanıcıya GÖSTERİLMEZ — LLM çıkarım rehberi + kanonikleştirici.
+1. 🟪 **Tip şemaları tohumlanır** (032) — açılışta idempotent (tip ADI varsa dokunmaz; bozuk          `(ProductTypeSeeder,`
+   artefakt açılışı DURDURUR): 7 sektörün şeması insan-onaylı `product-type-schemas.json`              ` SchemaSeedData)`
+   artefaktından kurulur (offline LLM damıtması: kanonik değer + takma-ad grupları; yüksek-kardinalite
+   key'ler serbest facet; koşuda LLM YOK). BOOK key'leri ESKİ yüzey sözleşmesiyle İngilizce
+   (genre/mood/audience/theme/author/language…), 6 yeni tip Türkçe; `marka`+`kategori` her tipte
+   ortak serbest facet. Şema kullanıcıya GÖSTERİLMEZ — LLM çıkarım rehberi + kanonikleştirici.
 2. 🟦 **Ürünü oluştur** → 🟨 **Ürün doğar** — ad/Gtin/fiyat?/açıklama; fiyatsız doğum serbest          `(Product.Create)`
-   (katalogda görünür, satılamaz). _(Giriş yüzeyi YOK — generik import/oluşturma sonraki dilim.)_
+   (katalogda görünür, satılamaz). Giriş yolu = import koşusu (2a); elle/REST oluşturma yüzeyi yok.
+2a. 🟪 **Import koşusu ürün doğurur** (032) — config-gated worker xlsx'i tarar (63.8k, 7 sektör):     `(ImportWorker, ImportRow,`
+   satır → tip ataması (artefakt `sector` eşlemesi) + facet'ler (sourceKey→kanonik key→Canonicalize     ` VariantCellParser,`
+   →alias; eşleşmeyen facet ATLANIR + sayılır, ürün düşmez) → 🟧 **Ürün eklendi** ⇨ Stock, File.        ` SyntheticGtin)`
+   İdempotent: Simple Gtin'le, Grouped Sku'yla yoklanır (varsa atla — insert-only); Gtin-boş satıra
+   deterministik sentetik `KY-{hash}`. Çok-varyantlı satır Grouped + varyantlar doğurur (`Varyantlar`
+   parse: kombinasyon/fiyat/stok ✓✗/satıcı-SKU); TÜM varyantları şema-dışı kalan satır Simple'a geri
+   çekilir. Event `InitialStock` taşır (karar İMPORT'ta: gerçek adet > Hayır→0 > Evet→%10 stoksuz/
+   %90 rastgele 20-50 > Grouped→0; 021 `InStock` bool'u ÖLDÜ — tek sinyal adet).
 2b. 🟦 **Tipe bağla + facet ata** (030) — `AssignType` sonra `SetFacetValue(type, key, raw)`:          `(Product.AssignType,`
    değer şemaya KANONİK snap'lenir (takma-ad eşle; sözlük-dışı RED, sessiz kabul yok);                 ` Product.SetFacetValue)`
    çoklu-değer facet kümeye eklenir (dup no-op), tek-değer son-kazanır. Eski SetEnrichment'ın halefi.
@@ -29,13 +39,14 @@ import/oluşturma sonraki dilim) — katalog boş, sistem boşla ayakta.
    Sku/Gtin/fiyat/stok + şemanın Variant-rollü eksenine KANONİK kombinasyon ("16 gb"→"16GB";            ` VariantCombination.Create)`
    şema-dışı/sözlük-dışı RED). Grouped kabuk fiyat/stok/Gtin TAŞIMAZ — barkod varyantta (kitapta
    her format ayrı ISBN). Sayaç serbest-set ya da gerçek varyantlardan yeniden hesap; stok yazarı        `(Product.RecalculateSalableVariantCount)`
-   ŞİMDİLİK Catalog (VariantStockChanged kablosu sonraki dilim). _(Giriş yüzeyi YOK — import dilimi.)_
+   ŞİMDİLİK Catalog (VariantStockChanged kablosu sonraki dilim). Giriş yolu = import koşusu (2a).
 3. 🟧 **Adet değişti** ⇦ Stock — StockChanged tüketilir, adet KOPYASI güncellenir (otorite Stock,      `(StockConsumers,`
    tek yazar; mutlak değer → idempotent). DLQ deseni (retry → error-queue).                             ` Product.SetStockCount)`
 3b. 🟧 **Etkin indirim değişti** ⇦ Discount — oran kopyası güncellenir/temizlenir (liste fiyatı        `(DiscountConsumers,`
    EZİLMEZ); IsSalable'a girmez. DLQ aynı.                                                              ` Product.SetDiscountRate)`
-3c. 🟧 **Kapak alındı** ⇦ File — `CoverIngested(isbn,url)` tüketilir, Gtin'le ürün bulunur, kapak      `(FileConsumers,`
-   dolar (idempotent). _(ProductAdded yayıncısı import'la gitti — zincir ürün-doğuş dilimiyle akar.)_   ` Product.SetImage)`
+3c. 🟧 **Kapak alındı** ⇦ File — `CoverIngested(isbn,url)` tüketilir, barkod-anahtarla ürün bulunur    `(FileConsumers,`
+   (Gtin VEYA Sku — Grouped'ın anahtarı Sku'da, 032), kapak dolar (idempotent). Yayıncı zincir 032      ` Product.SetImage)`
+   import'uyla GERİ AKTI (`ProductAdded.CoverSourceUrl`).
 4. 🟧⭐ **Ürün değişti** — kanonik fat event; `IsDeleted` hep `false`. Tüketicisi ŞU AN yok.           `(ProductChangedEvent)`
 5. 🟩 **Birleşik arama (018→030 generik)** — ParadeDB BM25 TEK lexical motor; anonim keşif:            `(ProductSearchQueries.SearchAsync,`
    metin → `@@@` (Ad/Açıklama + TÜM Facet-rollü key'lerin değerleri — "mizahi" mood değerine            ` SearchPredicateBuilder,`
@@ -88,6 +99,6 @@ S3. 🟦 **Kişisel öneri** ⇦ ScoutAgent feed — taste vektörüne kNN + sat
 
 ## Sınır (bu BC'nin dokunmadığı)
 
-Arama Catalog içi — başka BC'ye senkron çağrı yapmaz. Generik import (Faz 4), reco/zevk-vektörü
-üretimi (Personalization), sipariş/ödeme/Simple-stok yazarlığı yok (varyant stoğu İSTİSNA — geçici
-Catalog-yazarı, Stock kablosu sonraki dilim).
+Arama Catalog içi — başka BC'ye senkron çağrı yapmaz. Reco/zevk-vektörü üretimi (Personalization),
+sipariş/ödeme/Simple-stok yazarlığı yok (varyant stoğu İSTİSNA — geçici Catalog-yazarı, Stock
+kablosu sonraki dilim). İmport yalnız dosyadan okur — dış servise gitmez.

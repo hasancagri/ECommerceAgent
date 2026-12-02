@@ -9,6 +9,17 @@ namespace Catalog.Api.Domains.ProductTypes;
 /// değiştirir — Faz 2) · Facet (keşif sinyali, UI'da gösterilmez) · Açıklama (embedding metni).</summary>
 public enum AttributeRole { Identity, Variant, Facet, Descriptive }
 
+/// <summary>032 TUZAK çözümü: OrdinalIgnoreCase Türkçe İ'yi (U+0130) ASCII i'yle EŞLEŞTİRMEZ
+/// ("İNGİLİZCE" vs "İngilizce" → İ-i çifti kaçar; ı→I upper'da zaten buluşur). Karşılaştırma
+/// anahtarı: ToUpperInvariant + İ→I. YALNIZ kıyas için — saklanan kanonik form değişmez.</summary>
+internal static class TurkishText
+{
+    public static string Fold(string s) => s.ToUpperInvariant().Replace('İ', 'I');
+
+    public static bool FoldEquals(string a, string b) =>
+        string.Equals(Fold(a), Fold(b), StringComparison.Ordinal);
+}
+
 /// <summary>Bir ProductType şemasındaki tek attribute tanımı (Amazon PTD alanı; 030 lab portu).
 /// Kapalı değer sözlüğü taşıyabilir (boşsa serbest metin) + takma-ad haritası + çoklu-değer bayrağı.
 /// Kanonikleştirme keşfin kalbi: ses/LLM "siyah" der, şema "Siyah"a snap'ler → filtre tutarlı kalır.</summary>
@@ -44,7 +55,7 @@ public class AttributeDefinition
     {
         if (string.IsNullOrWhiteSpace(alias))
             return ResultDomain.Error(new MessageItem { Code = CatalogResourceConstants.ATTRIBUTE_KEY_REQUIRED });
-        var target = _allowedValues.FirstOrDefault(v => string.Equals(v, canonical?.Trim(), StringComparison.OrdinalIgnoreCase));
+        var target = _allowedValues.FirstOrDefault(v => TurkishText.FoldEquals(v, canonical?.Trim() ?? ""));
         if (target is null)
             return ResultDomain.Error(new MessageItem { Code = CatalogResourceConstants.ALIAS_TARGET_NOT_IN_VOCABULARY });
         _aliases[alias.Trim()] = target;
@@ -60,16 +71,20 @@ public class AttributeDefinition
         var t = raw.Trim();
         if (!IsClosedVocab)
             return t;
-        var direct = _allowedValues.FirstOrDefault(v => string.Equals(v, t, StringComparison.OrdinalIgnoreCase));
+        var direct = _allowedValues.FirstOrDefault(v => TurkishText.FoldEquals(v, t));
         if (direct is not null)
             return direct;
-        return _aliases.TryGetValue(t, out var viaAlias) ? viaAlias : null;
+        if (_aliases.TryGetValue(t, out var viaAlias))
+            return viaAlias;
+        // OrdinalIgnoreCase comparer İ'yi kaçırır — fold'lu tarama (sözlükler küçük, linear yeter)
+        return _aliases.FirstOrDefault(kv => TurkishText.FoldEquals(kv.Key, t)).Value;
     }
 }
 
 /// <summary>Ürün tipi = attribute şeması (Amazon Product Type Definition; 030 lab portu). BOOK/SHOES/…
 /// Kullanıcıya GÖSTERİLMEZ — LLM'in ses/metinden yapısal çıkarım rehberi + kanonikleştirici; Product
-/// facet değerleri bu şemaya snap'lenir. Tohum: BookTypeSeeder (idempotent, açılışta).</summary>
+/// facet değerleri bu şemaya snap'lenir. Tohum: ProductTypeSeeder (032 — insan-onaylı artefakttan,
+/// idempotent, açılışta).</summary>
 public class ProductType : AggregateRoot
 {
     private List<AttributeDefinition> _attributes = new();
@@ -90,17 +105,17 @@ public class ProductType : AggregateRoot
         return ResultDomain<ProductType>.Ok(new ProductType { Name = name.Trim() });
     }
 
-    /// <summary>Şemaya attribute ekler. Aynı Key (case-insensitive) varsa Error.</summary>
+    /// <summary>Şemaya attribute ekler. Aynı Key (case-insensitive, Türkçe-fold) varsa Error.</summary>
     public ResultDomain AddAttribute(AttributeDefinition definition)
     {
-        if (_attributes.Any(a => string.Equals(a.Key, definition.Key, StringComparison.OrdinalIgnoreCase)))
+        if (_attributes.Any(a => TurkishText.FoldEquals(a.Key, definition.Key)))
             return ResultDomain.Error(new MessageItem { Code = CatalogResourceConstants.ATTRIBUTE_DEFINITION_DUPLICATE });
         _attributes.Add(definition);
         UpdatedTime = DateTime.UtcNow;
         return ResultDomain.Ok();
     }
 
-    /// <summary>Key'e göre tanımı bulur (case-insensitive); yoksa null.</summary>
+    /// <summary>Key'e göre tanımı bulur (case-insensitive, Türkçe-fold); yoksa null.</summary>
     public AttributeDefinition? Find(string key) =>
-        _attributes.FirstOrDefault(a => string.Equals(a.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));
+        _attributes.FirstOrDefault(a => TurkishText.FoldEquals(a.Key, key?.Trim() ?? ""));
 }
