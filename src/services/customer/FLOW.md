@@ -22,6 +22,8 @@ kaynağıdır. İzole BC: integration event yayınlamaz/tüketmez; kanalı MCP (
 - **En fazla 1 varsayılan.** `AddressBook`'ta varsayılan seçimi diğerlerini atomik temizler.
 - **Kullanıcı başına tek defter.** `UserId` ile keyli; ilk yazımda tembel oluşturulur.
 - **İzole BC, event yok.** Ne yayınlar ne tüketir; kanal MCP + gRPC.
+- **Adres referans verisi uykuda (031).** `Country` (+ il/eyalet child) aggregate'i domain
+  katmanında durur `(Country.Create, Country.AddState)`; AddressBook-Country bağı + seed sonraki dilim.
 - **Kart-saklama YOK (076), merchant kaydı YOK (093).** Cüzdan/tokenize/vault ve
   MerchantInformation/onboarding dünyası söküldü — PG pivotu, Merchant BC öldü.
 

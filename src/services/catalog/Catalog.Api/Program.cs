@@ -90,14 +90,23 @@ builder.Services.AddOptions<Catalog.Api.Search.CatalogEmbeddingOptions>()
 builder.Services.AddSingleton(sp =>
     sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Catalog.Api.Search.CatalogEmbeddingOptions>>().Value);
 
-// 004 (durum-güdümlü import): worker ImportJob tablosunu yoklar — Queued=dry-run, Confirmed=yazım.
-// Mesaj/kuyruk tetiği YOK (kullanıcı kararı); Wolverine keşfiyle ilgisiz, düz hosted service.
-builder.Services.AddHostedService<Catalog.Api.Process.ImportJobWorker>();
-
 // 025: embedding backfill worker — embedding'i olmayan ürünü yoklar → batch embed → upsert (Process/,
 // mesaj tetiği YOK). Backfill + artımlı tek mekanizma. ProductSearchSchemaInitializer'dan ÖNCE/SONRA
 // fark etmez (kendi tablosunu DDL kurar; worker ilk tick'te tablo hazır olana dek boş döner, sonra dolar).
 builder.Services.AddHostedService<Catalog.Api.Process.EmbeddingBackfillWorker>();
+
+// 032: tip şemaları açılış tohumu — insan-onaylı artefakttan, idempotent (tip adı varsa dokunmaz);
+// bozuk artefakt açılışı DURDURUR (fail-fast).
+builder.Services.AddHostedService<Catalog.Api.Domains.ProductTypes.ProductTypeSeeder>();
+
+// 032: generik import anahtarı (Enabled default false — worker koşmaz; tek seferlik yük). Tüketici düz T.
+builder.Services.AddOptions<Catalog.Api.Import.ImportOptions>()
+    .BindConfiguration(nameof(Catalog.Api.Import.ImportOptions));
+builder.Services.AddSingleton(sp =>
+    sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Catalog.Api.Import.ImportOptions>>().Value);
+
+// 032: import worker — SEEDER'DAN SONRA kayıt (hosted service sırası: şemalar önce doğar).
+builder.Services.AddHostedService<Catalog.Api.Import.ImportWorker>();
 
 // 018: arama şema nesneleri (ParadeDB pg_search eklenti + BM25 index; 018 söküm: embedding tablo/HNSW
 // idempotent DROP). AddCatalogMarten'DEN SONRA kaydedilir → Marten'in şema-apply hosted service'inden
@@ -113,9 +122,6 @@ app.MapDefaultEndpoints();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseApiKeyAuthentication();
-
-// 004: ilk REST admin yüzeyi — Excel import uçları (gateway /api/admin/catalog/** rotasından gelir).
-app.MapImportJobEndpoints();
 
 // 011: hibrit arama uçları — müşteri arama/benzer (anonim) + admin embedding ingest (anahtar).
 app.MapProductEndpoints();

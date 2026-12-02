@@ -1,98 +1,89 @@
+using Catalog.Api.Domains.ProductTypes;
+
 namespace Catalog.Api.Domains.Products;
 
+// 031: ürün türü — Simple = tek satılabilir birim (kendi fiyat/stok); Grouped = varyant kabuğu
+// (fiyat/stok/Gtin varyantlarda; satılabilirlik SalableVariantCount'tan). Default 0 = Simple →
+// eski belgeler migration'sız okunur.
+public enum ProductKind { Simple, Grouped }
+
 /// <summary>
-/// Ürün — Catalog BC'nin kök aggregate'i. 095: sade Kitapyurdu künye modeli. Kimlik Gtin (ISBN,
-/// unique-index). 021: kategori ekseni SÖKÜLDÜ (Category aggregate + CategoryId/RelatedCategoryIds +
-/// ağaç) — yerine kapalı-sözlük taksonomi (Genre/Moods/AudienceLevel/Themes, Faz 3) keşif ekseni olur;
-/// 009 BookTag etiketleri de SÖKÜLDÜ. 001: kitap fiyatsız/yazarsız doğabilir — katalogda görünür ama
-/// satışa uygun değildir (IsSalable); fiyat sonradan atanır ve serbest değişir (>0 guard). Silme-yok
-/// kararı (IsDeleted kontratta hep false) sürer. Koleksiyonlar private, mutasyon yalnız davranış metotlarından.
+/// Ürün — Catalog BC'nin kök aggregate'i. 030: GENERİK keşif modeli (CatalogDomainLab portu) —
+/// kitap-DNA'sı KOPARILDI (sayfa/dil/cilt/çevirmen/okuma-sayaçları/BookTaxonomy/WorkKey/yazar/yayınevi);
+/// yerine tip şeması bağlama (ProductTypeId — Amazon PTD) + şema-kanonik facet değerleri (Facets) +
+/// Brand + çoklu-kategori geldi. 001 davranışları sürer: fiyatsız doğum (satış-dışı), SetPrice >0 guard,
+/// silme-yok. IsSalable = fiyat>0 ∧ stok>0 (yazar-bacağı 030'da düştü). Koleksiyonlar private,
+/// mutasyon yalnız davranış metotlarından.
 /// </summary>
 public class Product : AggregateRoot
 {
     public string Name { get; private set; } = default!;
-    // ISBN — ürün kimliği (unique-index, MartenExtensions). Toplu giriş Gtin-varsa-atlar.
+    // Generik barkod (GTIN/EAN/ISBN...) — unique-index (MartenExtensions). ISBN-anlamı yok.
     public string Gtin { get; private set; } = default!;
-    // Tek açıklama alanı (095: Short/Full birleşti).
     public string Description { get; private set; } = string.Empty;
 
     // 001: null = fiyatsız (satış-dışı doğum); değer varsa Amount > 0 (Create/SetPrice guard'ları).
     public Money? Price { get; private set; }
 
-    // 002: StockChanged-fed adet KOPYASI — otorite Stock BC (tek yazar), buradaki değer türetilmiş
-    // (saniyeler bayat olabilir; vitrin için yeter, para alınan an Stock'tan otoriter düşülür).
+    // 002: StockChanged-fed adet KOPYASI — otorite Stock BC (tek yazar), buradaki değer türetilmiş.
     public int StockCount { get; private set; }
 
     // 003: ProductDiscountChanged-fed ETKİN ORAN kopyası — otorite Discount BC; null = indirim yok.
-    // İndirimli fiyat SAKLANMAZ: okuyan Price*(1-DiscountRate) hesaplar (liste fiyatı ezilmez).
     public decimal? DiscountRate { get; private set; }
 
-    // Kitap künyesi — çok-yazar (Id listesi) + tek yayınevi (çok-bir); Id ile referans (İLKE II).
-    private readonly List<Guid> _authorIds = new();
-    public IReadOnlyList<Guid> AuthorIds => _authorIds;
-    public Guid PublisherId { get; private set; }
     public string? ImageUrl { get; private set; }
 
-    public int? PageCount { get; private set; }
-    public DateOnly? PublishedOn { get; private set; }
-    public string? Language { get; private set; }
-    public BindingType Binding { get; private set; } = BindingType.Unknown;
+    // 030: tip şeması bağlama (Amazon PTD) — facet değerleri bu şemaya kanonikleşir.
+    public Guid? ProductTypeId { get; private set; }
+    // 030: generik marka (Publisher'ın halefi); opsiyonel.
+    public Guid? BrandId { get; private set; }
 
-    // 001: popülerlik sayaçları — dış kaynak anlık görüntüsü (bizim canlı verimiz DEĞİL);
-    // keşif/sıralama sinyali. Satışa-uygunluk kararına GİRMEZ.
+    // 030: şema-kanonik facet değerleri (keşif sinyali — UI'da filtre dropdown'ı YOK, LLM/arama okur).
+    // Depolama key→values sözlüğü: jsonb sorgu yolu data->'Facets'->'<key>' DÜZ dizi (dict-içi liste $values sarmaSIZ; eski Moods
+    // deseninin birebir generiği — ?|/BM25 yolları aynı kalır). Mutasyon YALNIZ SetFacetValue'dan.
+    public Dictionary<string, List<string>> Facets { get; private set; } = new();
+
+    // 030: çoklu-kategori (ağaç düğümlerine üyelik; gezinme yüzeyi yok).
+    private readonly List<Guid> _categoryIds = new();
+    public IReadOnlyList<Guid> CategoryIds => _categoryIds;
+
+    // 031: varyant bacağı — tür + Grouped'un denormalize satılabilir-varyant sayacı (Simple'da 0 kalır).
+    public ProductKind Kind { get; private set; }
+    public int SalableVariantCount { get; private set; }
+
+    // 031: zenginleştirme — opsiyonel stok kodu + fiziki ölçü.
+    public Sku? Sku { get; private set; }
+    public Dimensions? Dimensions { get; private set; }
+
+    // 031: serbest etiketler + ürün ilişkileri (kendine-ilişki yasak; çift no-op).
+    private readonly List<string> _tags = new();
+    public IReadOnlyList<string> Tags => _tags;
+    private readonly List<Guid> _relatedProductIds = new();
+    public IReadOnlyList<Guid> RelatedProductIds => _relatedProductIds;
+    private readonly List<Guid> _crossSellProductIds = new();
+    public IReadOnlyList<Guid> CrossSellProductIds => _crossSellProductIds;
+
+    // 001: generik popülerlik — dış kaynak anlık görüntüsü; satışa-uygunluğa girmez.
+    // (030: okuma-sayaçları — ToRead/Reading/Read/Favorite — kitap-DNA ile düştü.)
     public int? Rating { get; private set; } // 0-5; null = hiç puanlanmamış
     public int RatingCount { get; private set; }
     public int PurchaseCount { get; private set; }
-    public int ToReadCount { get; private set; }
-    public int ReadingCount { get; private set; }
-    public int ReadCount { get; private set; }
-    public int FavoriteCount { get; private set; }
-    private readonly List<string> _translators = new();
-    public IReadOnlyList<string> Translators => _translators;
 
-    // 021: kapalı-sözlük taksonomi (enrichment pipeline çıktısı — yazma-anı sınıflandırma, okuma-anı
-    // facet). Değerler BookTaxonomy sözlüğünden; geçersiz olan SetEnrichment'ta düşer/"belirsiz"e iner.
-    public string Genre { get; private set; } = BookTaxonomy.Unknown;      // tur (tek)
-    private readonly List<string> _moods = new();                          // ton (0-3)
-    public IReadOnlyList<string> Moods => _moods;
-    public string AudienceLevel { get; private set; } = BookTaxonomy.Unknown; // seviye (tek)
-    private readonly List<string> _themes = new();                         // konu (0-4)
-    public IReadOnlyList<string> Themes => _themes;
-    public decimal EnrichmentConfidence { get; private set; }              // güven [0,1]
+    /// <summary>Satışa-uygunluk — TEK tanım (031 iki-bacaklı): Simple → fiyat>0 VE stok>0;
+    /// Grouped → en az bir satılabilir varyant. Türetilmiş saf getter.</summary>
+    public bool IsSalable => Kind == ProductKind.Simple
+        ? Price is { Amount: > 0 } && StockCount > 0
+        : SalableVariantCount > 0;
 
-    // 021: eser kimliği — normalize(yazar)+parantezsiz başlık; benzerlik eser-tekilleştirmesi bundan.
-    // İç alan (kullanıcıya/LLM'e çıkmaz). Import'ta WorkKeyNormalizer.Derive ile türetilir.
-    public string WorkKey { get; private set; } = string.Empty;
-
-    private const int MaxMoods = 3;
-    private const int MaxThemes = 4;
-
-    /// <summary>Satışa-uygunluk — TEK tanım (001+002): fiyat>0 VE stok>0 VE ≥1 yazar. Türetilmiş
-    /// saf getter, hiçbir yere kopyalanmaz; stok bacağı StockChanged-fed kopyadan okunur.</summary>
-    public bool IsSalable => Price is { Amount: > 0 } && StockCount > 0 && _authorIds.Count > 0;
-
-    /// <summary>Stokta mı (021) — türetilmiş saf getter (StockCount>0; saklanmaz, çelişemez).
-    /// "Stoktaki ürünler" sorgusunun TEK tanımı; IsSalable'dan ayrı (fiyat/yazar istemez).</summary>
+    /// <summary>Stokta mı (021) — türetilmiş saf getter; "stoktaki ürünler" sorgusunun TEK tanımı.</summary>
     public bool InStock => StockCount > 0;
-
-    /// <summary>Stok adet kopyasını yazar (002). Çağıranı YALNIZ StockChanged tüketici kablosu —
-    /// kullanıcı/admin yolu değildir; otorite Stock BC. Negatif reddedilir; idempotent (mutlak değer).</summary>
-    public ResultDomain SetStockCount(int stockCount)
-    {
-        if (stockCount < 0)
-            return ResultDomain.Error(new MessageItem
-            { Property = nameof(StockCount), Code = CatalogResourceConstants.VALUE_INVALID });
-        StockCount = stockCount;
-        return ResultDomain.Ok();
-    }
 
     private Product()
     {
     }
 
     /// <summary>Yeni ürün oluşturur. Guard'lar: ad/Gtin boş olamaz; fiyat OPSİYONEL (001) —
-    /// verilmezse ürün fiyatsız (satışa kapalı) doğar, verilirse >0 olmalı. Ürün doğduğu an
-    /// katalogda görünürdür (taslak/yayın ekseni yok); satın alınabilirlik IsSalable'dan okunur.</summary>
+    /// verilmezse fiyatsız (satışa kapalı) doğar, verilirse >0. Doğduğu an katalogda görünür.</summary>
     public static ResultDomain<Product> Create(string name, string gtin, Money? price, string description)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -114,20 +105,40 @@ public class Product : AggregateRoot
         });
     }
 
-    // Rename SİLİNDİ (001, kullanıcı kararı): tek işi boş-ad kontrolüydü, yüzeyi yok.
-    // Admin düzenleme ekranı ad değişikliği isterse davranış o gün geri gelir.
+    /// <summary>Varyant ebeveyni oluşturur (031). Ad boş → Error. Gtin/fiyat/stok TAŞIMAZ — barkod ve
+    /// fiyat/stok satılabilir birimde (varyantta) yaşar; satılabilirlik varyant sayacından türetilir.</summary>
+    // JasperFxIgnore: tek-parametreli statik fabrika Marten evolver konvansiyonuna takılıyor (Brand.cs emsali).
+    [JasperFx.Core.JasperFxIgnore]
+    public static ResultDomain<Product> CreateGrouped(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return ResultDomain<Product>.Error(new MessageItem
+            { Property = nameof(Name), Code = CatalogResourceConstants.PRODUCT_NAME_REQUIRED });
+        return ResultDomain<Product>.Ok(new Product
+        {
+            Name = name.Trim(),
+            Kind = ProductKind.Grouped,
+            // null bilinçli: Gtin unique-index boş-string'de çakışır, Postgres NULL'ları saymaz
+            // (MartenExtensions notu). Grouped barkod taşımaz — alan jsonb'de NULL kalır.
+            Gtin = null!,
+            Description = string.Empty,
+        });
+    }
 
-    /// <summary>Açıklamayı günceller (tek alan). Hep Ok.</summary>
+    /// <summary>Açıklamayı günceller. Hep Ok.</summary>
     public ResultDomain SetDescription(string description)
     {
         Description = description;
         return ResultDomain.Ok();
     }
 
-    /// <summary>Fiyatı atar/değiştirir (001 — 097 "doğumda sabit" revize edildi). Atanan değer >0
-    /// olmalı; geçersizse mevcut fiyat değişmez. Fiyatı geri "fiyatsız"a çeviren yol YOKTUR.</summary>
+    /// <summary>Fiyatı atar/değiştirir (001). >0 olmalı; fiyatı "fiyatsız"a çeviren yol YOK.
+    /// Grouped'ta red (031) — fiyat varyantlarda yaşar.</summary>
     public ResultDomain SetPrice(Money price)
     {
+        if (Kind != ProductKind.Simple)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(Price), Code = CatalogResourceConstants.PRODUCT_PRICE_ON_GROUPED });
         if (price.Amount <= 0)
             return ResultDomain.Error(new MessageItem
             { Property = nameof(Price), Code = CatalogResourceConstants.PRODUCT_PRICE_REQUIRED });
@@ -135,46 +146,112 @@ public class Product : AggregateRoot
         return ResultDomain.Ok();
     }
 
-    /// <summary>Kitabın yazar(lar)ını TAM-DEĞİŞTİRME ile atar (çok-çok, Id ile referans). Boş liste
-    /// GEÇERLİ (001 — yazarsız kitap katalogda yaşar, satışa uygun sayılmaz); Id'ler tekilleştirilir.</summary>
-    public ResultDomain SetAuthors(IEnumerable<Guid> authorIds)
+    /// <summary>Stok adet kopyasını yazar (002). Çağıranı YALNIZ StockChanged tüketicisi;
+    /// otorite Stock BC. Negatif reddedilir; idempotent (mutlak değer). Grouped'ta red (031).</summary>
+    public ResultDomain SetStockCount(int stockCount)
     {
-        var deduped = authorIds.Distinct().ToList();
-        _authorIds.Clear();
-        _authorIds.AddRange(deduped);
-        return ResultDomain.Ok();
-    }
-
-    /// <summary>Kitabın tek yayınevini atar (çok-bir, zorunlu). Boş Id reddedilir.</summary>
-    public ResultDomain SetPublisher(Guid publisherId)
-    {
-        if (publisherId == Guid.Empty)
+        if (Kind != ProductKind.Simple)
             return ResultDomain.Error(new MessageItem
-            { Property = nameof(publisherId), Code = CatalogResourceConstants.VALUE_EMPTY });
-        PublisherId = publisherId;
+            { Property = nameof(StockCount), Code = CatalogResourceConstants.PRODUCT_STOCK_ON_GROUPED });
+        if (stockCount < 0)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(StockCount), Code = CatalogResourceConstants.VALUE_INVALID });
+        StockCount = stockCount;
         return ResultDomain.Ok();
     }
 
-    /// <summary>Kapak URL'ini atar/temizler (tüketicisi kalmadı — 097 serisi; davranış durur).</summary>
-    public ResultDomain SetImage(string? imageUrl)
+    /// <summary>Gtin'i atar/değiştirir (031). Boş red; Grouped'ta red — barkod satılabilir birimde
+    /// (varyantta) yaşar; kitapta her format ayrı ISBN taşır.</summary>
+    public ResultDomain SetGtin(string gtin)
     {
-        ImageUrl = imageUrl;
+        if (Kind == ProductKind.Grouped)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(Gtin), Code = CatalogResourceConstants.PRODUCT_GTIN_ON_GROUPED });
+        if (string.IsNullOrWhiteSpace(gtin))
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(Gtin), Code = CatalogResourceConstants.PRODUCT_GTIN_REQUIRED });
+        Gtin = gtin.Trim();
         return ResultDomain.Ok();
     }
 
-    /// <summary>Kitap künyesi meta alanlarını yazar (sayfa/yayın tarihi/dil). Hepsi opsiyonel,
-    /// yoksa null; doğrulama yok. Hep Ok.</summary>
-    public ResultDomain SetBookMeta(int? pageCount, DateOnly? publishedOn, string? language)
+    /// <summary>Grouped ürünün denormalize satılabilir-varyant sayacını yazar (031). Simple'da red;
+    /// negatif red. Gerçek kablo (VariantStockChanged) sonraki dilim.</summary>
+    public ResultDomain SetSalableVariantCount(int count)
     {
-        PageCount = pageCount;
-        PublishedOn = publishedOn;
-        Language = string.IsNullOrWhiteSpace(language) ? null : language.Trim();
+        if (Kind != ProductKind.Grouped)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(SalableVariantCount), Code = CatalogResourceConstants.PRODUCT_VARIANT_COUNT_ON_SIMPLE });
+        if (count < 0)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(SalableVariantCount), Code = CatalogResourceConstants.VALUE_INVALID });
+        SalableVariantCount = count;
+        UpdatedTime = DateTime.UtcNow;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Sayacı GERÇEK varyant satılabilirliğinden yeniden hesaplar (031 — serbest-set
+    /// SetSalableVariantCount'un yalan riskine karşı dürüstlük yolu). Yalnız Grouped; yalnız bu
+    /// ürünün (ProductId eşleşen) varyantları sayılır.</summary>
+    public ResultDomain RecalculateSalableVariantCount(IEnumerable<ProductVariants.ProductVariant> variants)
+    {
+        if (Kind != ProductKind.Grouped)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(SalableVariantCount), Code = CatalogResourceConstants.PRODUCT_VARIANT_COUNT_ON_SIMPLE });
+        SalableVariantCount = variants.Count(v => v.ProductId == Id && v.IsSalable);
+        UpdatedTime = DateTime.UtcNow;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Stok kodunu atar (031).</summary>
+    public ResultDomain SetSku(Sku sku)
+    {
+        Sku = sku;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Fiziki ölçüyü atar (031).</summary>
+    public ResultDomain SetDimensions(Dimensions dimensions)
+    {
+        Dimensions = dimensions;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Etiket ekler (031). Boş red; zaten varsa no-op (Ok).</summary>
+    public ResultDomain AddTag(string tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag))
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(Tags), Code = CatalogResourceConstants.TAG_REQUIRED });
+        var t = tag.Trim();
+        if (!_tags.Contains(t))
+            _tags.Add(t);
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>İlişkili ürün ekler (031). Kendine-ilişki red; zaten varsa no-op (Ok).</summary>
+    public ResultDomain AddRelated(Guid productId)
+    {
+        if (productId == Id)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(RelatedProductIds), Code = CatalogResourceConstants.SELF_RELATION });
+        if (!_relatedProductIds.Contains(productId))
+            _relatedProductIds.Add(productId);
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Çapraz-satış ürünü ekler (031). Kendine-ilişki red; zaten varsa no-op (Ok).</summary>
+    public ResultDomain AddCrossSell(Guid productId)
+    {
+        if (productId == Id)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(CrossSellProductIds), Code = CatalogResourceConstants.SELF_RELATION });
+        if (!_crossSellProductIds.Contains(productId))
+            _crossSellProductIds.Add(productId);
         return ResultDomain.Ok();
     }
 
     /// <summary>Etkin indirim oranı kopyasını yazar/temizler (003). Çağıranı YALNIZ
-    /// ProductDiscountChanged tüketici kablosu; otorite Discount BC. null = indirim yok;
-    /// değer %1-%90 aralığında olmalı. Satışa-uygunluğa girmez; idempotent (mutlak değer).</summary>
+    /// ProductDiscountChanged tüketicisi; otorite Discount BC. Değer %1-%90.</summary>
     public ResultDomain SetDiscountRate(decimal? discountRate)
     {
         if (discountRate is <= 0 or > 0.90m)
@@ -184,96 +261,123 @@ public class Product : AggregateRoot
         return ResultDomain.Ok();
     }
 
-    /// <summary>Cilt tipini atar (001). Hep Ok — Unknown dahil her enum değeri geçerli.</summary>
-    public ResultDomain SetBinding(BindingType binding)
+    /// <summary>Kapak/görsel URL'ini atar/temizler (CoverIngested tüketicisi — 004).</summary>
+    public ResultDomain SetImage(string? imageUrl)
     {
-        Binding = binding;
+        ImageUrl = imageUrl;
         return ResultDomain.Ok();
     }
 
-    /// <summary>Popülerlik sayaçlarını TAM-DEĞİŞTİRME ile yazar (001). Guard'lar: puan 0-5 (null =
-    /// hiç puanlanmamış), sayaçlar negatif olamaz; geçersizde hiçbir alan değişmez. Sayaçlar
-    /// satışa-uygunluk kararına girmez.</summary>
-    public ResultDomain SetPopularity(int? rating, int ratingCount, int purchaseCount,
-        int toReadCount, int readingCount, int readCount, int favoriteCount)
+    /// <summary>Ürünü tip şemasına bağlar (030) — facet doğrulamasının ön şartı.</summary>
+    public ResultDomain AssignType(ProductTypes.ProductType type)
+    {
+        ProductTypeId = type.Id;
+        UpdatedTime = DateTime.UtcNow;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Facet değeri atar (030) — tipin Facet-rollü şemasına kanonik snap ("koşu"→"Koşu";
+    /// takma-ad eşlenir). Tip bağlanmamış/uyuşmuyor → Error; key şemada Facet değil → Error; değer
+    /// kanonikleşemiyor → Error. Çoklu-değer attribute'ta kümeye eklenir (dup no-op, CI); tek-değerde
+    /// son-değer-kazanır. Eski SetEnrichment'ın şema-temelli halefi.</summary>
+    public ResultDomain SetFacetValue(ProductTypes.ProductType type, string key, string rawValue)
+    {
+        if (ProductTypeId is null || type.Id != ProductTypeId)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(ProductTypeId), Code = CatalogResourceConstants.PRODUCT_TYPE_NOT_ASSIGNED });
+        var def = type.Find(key);
+        if (def is null || def.Role != AttributeRole.Facet)
+            return ResultDomain.Error(new MessageItem
+            { Property = key, Code = CatalogResourceConstants.FACET_ATTRIBUTE_NOT_IN_SCHEMA });
+        var canonical = def.Canonicalize(rawValue);
+        if (canonical is null)
+            return ResultDomain.Error(new MessageItem
+            { Property = key, Code = CatalogResourceConstants.FACET_VALUE_NOT_ALLOWED });
+
+        if (!Facets.TryGetValue(def.Key, out var values))
+            Facets[def.Key] = values = new List<string>();
+        if (def.AllowsMultiple)
+        {
+            if (!values.Any(v => string.Equals(v, canonical, StringComparison.OrdinalIgnoreCase)))
+                values.Add(canonical);
+        }
+        else
+        {
+            values.Clear();
+            values.Add(canonical);
+        }
+        UpdatedTime = DateTime.UtcNow;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Bir facet key'inin değerlerini okur (yoksa boş liste). Görünüm/eşleme yardımcıları için.</summary>
+    public IReadOnlyList<string> GetFacetValues(string key) =>
+        Facets.TryGetValue(key, out var values) ? values : [];
+
+    /// <summary>Markayı atar (030). Boş Id reddedilir.</summary>
+    public ResultDomain SetBrand(Guid brandId)
+    {
+        if (brandId == Guid.Empty)
+            return ResultDomain.Error(new MessageItem
+            { Property = nameof(BrandId), Code = CatalogResourceConstants.VALUE_EMPTY });
+        BrandId = brandId;
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Kategori üyeliği ekler (030). Zaten üyeyse no-op (Ok).</summary>
+    public ResultDomain AddCategory(Guid categoryId)
+    {
+        if (!_categoryIds.Contains(categoryId))
+            _categoryIds.Add(categoryId);
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Kategori üyeliğini kaldırır (030). Üye değilse no-op (Ok).</summary>
+    public ResultDomain RemoveCategory(Guid categoryId)
+    {
+        _categoryIds.Remove(categoryId);
+        return ResultDomain.Ok();
+    }
+
+    /// <summary>Generik popülerlik sayaçlarını yazar (030'da sadeleşti: puan + puan-sayısı +
+    /// satın-alma). Puan 0-5 (null = hiç yok); sayaçlar negatif olamaz. Satışa-uygunluğa girmez.</summary>
+    public ResultDomain SetPopularity(int? rating, int ratingCount, int purchaseCount)
     {
         if (rating is < 0 or > 5)
             return ResultDomain.Error(new MessageItem
             { Property = nameof(Rating), Code = CatalogResourceConstants.VALUE_INVALID });
-        if (ratingCount < 0 || purchaseCount < 0 || toReadCount < 0
-            || readingCount < 0 || readCount < 0 || favoriteCount < 0)
+        if (ratingCount < 0 || purchaseCount < 0)
             return ResultDomain.Error(new MessageItem
             { Property = nameof(RatingCount), Code = CatalogResourceConstants.VALUE_INVALID });
 
         Rating = rating;
         RatingCount = ratingCount;
         PurchaseCount = purchaseCount;
-        ToReadCount = toReadCount;
-        ReadingCount = readingCount;
-        ReadCount = readCount;
-        FavoriteCount = favoriteCount;
         return ResultDomain.Ok();
     }
 
-    /// <summary>Çevirmenleri TAM-DEĞİŞTİRME ile yazar (çevirmen aggregate DEĞİL — bilinçli asimetri).
-    /// Trim + boş-ele + dedupe (sırayı korur); boş liste geçerli (çeviri değil). Hep Ok.</summary>
-    public ResultDomain SetTranslators(IEnumerable<string> translators)
+    /// <summary>Kompoze embedding metni (030; EC EmbeddingText.Build deseninin aggregate-içi hali).
+    /// ANLAM girer: tip adı + ürün adı + facet'ler + açıklama. GİRMEZ: fiyat/stok/Gtin (kesin filtre
+    /// işi). SAF — dış çağrı yok; embed boru hattı worker'da.</summary>
+    public string BuildEmbeddingText(ProductTypes.ProductType? type)
     {
-        var cleaned = translators
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Select(t => t.Trim())
-            .Distinct()
-            .ToList();
-        _translators.Clear();
-        _translators.AddRange(cleaned);
-        return ResultDomain.Ok();
+        return EmbeddingText.Build(Name, type?.Name, Facets, Description);
     }
 
-    /// <summary>Kapalı-sözlük taksonomiyi TAM-DEĞİŞTİRME ile yazar (021). Her değer BookTaxonomy ile
-    /// kanonikleştirilir (takma-ad eşlenir, karşılıksız DÜŞER — iş durmaz, FR-005); tur/seviye geçersizse
-    /// "belirsiz"e iner. Liste alanlar dedupe + kardinalite kırpılır (ton≤3, konu≤4). Güven [0,1] clamp.
-    /// Hep Ok (geçersiz değer hata değil, düşürme).</summary>
-    public ResultDomain SetEnrichment(string? genre, IEnumerable<string> moods, string? audienceLevel,
-        IEnumerable<string> themes, decimal confidence)
+    /// <summary>Varyantlı kompoze embedding metni (031): temel bölümlere ek "Seçenekler" satırı —
+    /// yalnız bu ürünün varyantlarının kombinasyon değerleri, attribute-başına tekilleştirilmiş,
+    /// ekleniş sırası korunur (deterministik). Fiyat/stok/Gtin/Sku GİRMEZ. SAF — dış çağrı yok.</summary>
+    public string BuildEmbeddingText(ProductTypes.ProductType? type,
+        IEnumerable<ProductVariants.ProductVariant> variants)
     {
-        Genre = BookTaxonomy.CanonicalGenre(genre ?? string.Empty) ?? BookTaxonomy.Unknown;
-        AudienceLevel = BookTaxonomy.CanonicalAudienceLevel(audienceLevel ?? string.Empty) ?? BookTaxonomy.Unknown;
-
-        _moods.Clear();
-        _moods.AddRange(moods
-            .Select(BookTaxonomy.CanonicalMood)
-            .Where(m => m is not null)
-            .Select(m => m!)
-            .Distinct()
-            .Take(MaxMoods));
-
-        _themes.Clear();
-        _themes.AddRange(themes
-            .Select(BookTaxonomy.CanonicalTheme)
-            .Where(t => t is not null)
-            .Select(t => t!)
-            .Distinct()
-            .Take(MaxThemes));
-
-        EnrichmentConfidence = Math.Clamp(confidence, 0m, 1m);
-        return ResultDomain.Ok();
+        var optionGroups = new Dictionary<string, List<string>>();
+        foreach (var pair in variants.Where(v => v.ProductId == Id).SelectMany(v => v.Combination.Pairs))
+        {
+            if (!optionGroups.TryGetValue(pair.Key, out var values))
+                optionGroups[pair.Key] = values = new List<string>();
+            if (!values.Contains(pair.Value))
+                values.Add(pair.Value);
+        }
+        return EmbeddingText.Build(Name, type?.Name, Facets, Description, optionGroups);
     }
-
-    /// <summary>Eser kimliğini yazar (021). Çağıranı import — WorkKeyNormalizer.Derive çıktısını alır.
-    /// Boş değer geçerli (yazarsız/başlıksız kenar). Hep Ok.</summary>
-    public ResultDomain SetWorkKey(string workKey)
-    {
-        WorkKey = workKey ?? string.Empty;
-        return ResultDomain.Ok();
-    }
-}
-
-// Enum aggregate dosyasında yaşar (konvansiyon). Kaynak kümedeki 4 değer + Unknown (bilinmeyen/boş).
-public enum BindingType
-{
-    Unknown = 0,
-    KartonKapak = 1,
-    Ciltli = 2,
-    KendindenKapak = 3,
-    Plastik = 4,
 }

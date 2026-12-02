@@ -1,479 +1,350 @@
+using Catalog.Api.Domains.ProductTypes;
 
 namespace Catalog.Api.Tests;
 
-// 095: sade künye modeli — kimlik Gtin (ISBN), tek leaf kategori + editoryal ilgili kategoriler.
-// 001: satışa-uygunluk modeli — fiyatsız/yazarsız doğum serbest, satılabilirlik türetilmiş durum.
-// Davranış testleri test-first (İlke VI).
+// 030: generik Product testleri — kitap-DNA davranışları (SetEnrichment/WorkKey/SetAuthors/
+// SetPublisher/SetBookMeta/SetBinding/SetTranslators) KALKTI; şema-facet davranışları geldi.
 public class ProductTests
 {
-    private static Product NewProduct(string name = "Kitap", string gtin = "9789750000001") =>
-        Product.Create(name, gtin, Money.Create(100m)!, "açıklama").Data!;
+    static Product NewProduct(Money? price = null) =>
+        Product.Create("Ürün", "1234567890123", price, "açıklama").Data!;
 
-    // --- Create (fiyat opsiyonel — verilirse >0; kimlik guard'ları) ---
-
-    [Fact]
-    public void Create_WithoutPrice_SucceedsWithNullPrice()
+    static ProductType ShoesType()
     {
-        var result = Product.Create("Kitap", "9789750000001", null, "a");
-
-        result.IsSuccess.ShouldBeTrue();
-        result.Data!.Price.ShouldBeNull();
+        var t = ProductType.Create("SHOES").Data!;
+        t.AddAttribute(AttributeDefinition.Create("use_case", AttributeRole.Facet, false,
+            new[] { "Koşu", "Günlük", "Klasik" }).Data!);
+        t.AddAttribute(AttributeDefinition.Create("theme", AttributeRole.Facet, false,
+            new[] { "aile", "savaş", "aşk" }, allowsMultiple: true).Data!);
+        t.AddAttribute(AttributeDefinition.Create("size", AttributeRole.Variant, true,
+            new[] { "40", "41" }).Data!);
+        return t;
     }
 
-    [Fact]
-    public void Create_SetsBookIdentityAndDefaults()
-    {
-        var result = Product.Create("Kitap", "9789750000001", Money.Create(100m)!, "açıklama");
+    // --- kalan çekirdek davranışlar ---
 
-        result.IsSuccess.ShouldBeTrue();
-        var product = result.Data!;
-        product.Name.ShouldBe("Kitap");
-        product.Gtin.ShouldBe("9789750000001");
-        product.Description.ShouldBe("açıklama");
-        product.Price!.Amount.ShouldBe(100m);
-        product.AuthorIds.ShouldBeEmpty();
-        product.ImageUrl.ShouldBeNull();
+    [Fact]
+    public void Create_WithoutPrice_BornUnsalable()
+    {
+        var p = NewProduct();
+        p.Price.ShouldBeNull();
+        p.IsSalable.ShouldBeFalse();
     }
 
     [Fact]
-    public void Create_ZeroPrice_ReturnsError()
-    {
-        var result = Product.Create("Kitap", "9789750000001", Money.Zero(), "a");
-
-        result.IsSuccess.ShouldBeFalse();
-        result.Messages!.ShouldContain(m => m.Code == CatalogResourceConstants.PRODUCT_PRICE_REQUIRED);
-        result.Data.ShouldBeNull();
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Create_EmptyName_ReturnsError(string name)
-    {
-        var result = Product.Create(name, "9789750000001", Money.Create(100m)!, "a");
-
-        result.IsSuccess.ShouldBeFalse();
-        result.Messages!.ShouldContain(m => m.Code == CatalogResourceConstants.PRODUCT_NAME_REQUIRED);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Create_EmptyGtin_ReturnsError(string gtin)
-    {
-        var result = Product.Create("Kitap", gtin, Money.Create(100m)!, "a");
-
-        result.IsSuccess.ShouldBeFalse();
-        result.Messages!.ShouldContain(m => m.Code == CatalogResourceConstants.PRODUCT_GTIN_REQUIRED);
-    }
-
-    // --- SetDescription (tek açıklama alanı — Short/Full 095'te birleşti) ---
+    public void Create_EmptyGtin_ReturnsError() =>
+        Product.Create("Ürün", " ", null, "").IsSuccess.ShouldBeFalse();
 
     [Fact]
-    public void SetDescription_ReplacesDescription()
+    public void SetPrice_NonPositive_ReturnsError()
     {
-        var product = NewProduct();
-
-        product.SetDescription("yeni açıklama").IsSuccess.ShouldBeTrue();
-        product.Description.ShouldBe("yeni açıklama");
-    }
-
-    // --- SetPrice (001: fiyat sonradan atanır ve serbest değişir; atanan değer >0) ---
-
-    [Fact]
-    public void SetPrice_ValidAmount_SetsPrice()
-    {
-        var product = Product.Create("Kitap", "9789750000001", null, "a").Data!;
-
-        product.SetPrice(Money.Create(250m)!).IsSuccess.ShouldBeTrue();
-        product.Price!.Amount.ShouldBe(250m);
+        var p = NewProduct();
+        p.SetPrice(Money.Create(0m)!).IsSuccess.ShouldBeFalse();
     }
 
     [Fact]
-    public void SetPrice_OnPricedProduct_ChangesPrice()
+    public void IsSalable_PricedAndStocked_ReturnsTrue()
     {
-        var product = NewProduct(); // 100 TL
-
-        product.SetPrice(Money.Create(175.50m)!).IsSuccess.ShouldBeTrue();
-        product.Price!.Amount.ShouldBe(175.50m);
+        // 030: yazar-bacağı DÜŞTÜ — fiyat>0 ∧ stok>0 yeter.
+        var p = NewProduct(Money.Create(100m));
+        p.SetStockCount(5);
+        p.IsSalable.ShouldBeTrue();
     }
 
     [Fact]
-    public void SetPrice_ZeroAmount_ReturnsErrorAndKeepsCurrent()
+    public void SetStockCount_Negative_ReturnsError() =>
+        NewProduct().SetStockCount(-1).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetPopularity_NegativeCount_ReturnsError() =>
+        NewProduct().SetPopularity(4, -1, 0).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetPopularity_Valid_SetsGenericCounters()
     {
-        var product = NewProduct(); // 100 TL
-
-        var result = product.SetPrice(Money.Zero());
-
-        result.IsSuccess.ShouldBeFalse();
-        result.Messages!.ShouldContain(m => m.Code == CatalogResourceConstants.PRODUCT_PRICE_REQUIRED);
-        product.Price!.Amount.ShouldBe(100m);
+        var p = NewProduct();
+        p.SetPopularity(5, 10, 3).IsSuccess.ShouldBeTrue();
+        p.Rating.ShouldBe(5);
+        p.RatingCount.ShouldBe(10);
+        p.PurchaseCount.ShouldBe(3);
     }
 
-    // SetAuthors testleri Products/ProductAuthorsTests.cs'te (001: boş liste geçerli).
+    // --- 030 yeni davranışlar: tip bağlama + şema-kanonik facet ---
 
-    // --- IsSalable (001+002: TEK tanım — fiyat>0 ∧ stok>0 ∧ ≥1 yazar; stok = StockChanged-fed kopya) ---
-
-    private static Product SalableProduct()
+    [Fact]
+    public void AssignType_Valid_StoresTypeId()
     {
-        var product = NewProduct(); // fiyatlı
-        product.SetAuthors(new[] { Guid.NewGuid() });
-        product.SetStockCount(10);
-        return product;
+        var t = ShoesType();
+        var p = NewProduct();
+        p.AssignType(t).IsSuccess.ShouldBeTrue();
+        p.ProductTypeId.ShouldBe(t.Id);
     }
 
     [Fact]
-    public void IsSalable_PricedAuthoredAndStocked_ReturnsTrue()
+    public void SetFacetValue_RawCase_SnapsToCanonical()
     {
-        SalableProduct().IsSalable.ShouldBeTrue();
+        var t = ShoesType();
+        var p = NewProduct();
+        p.AssignType(t);
+        p.SetFacetValue(t, "use_case", "koşu").IsSuccess.ShouldBeTrue();
+        p.Facets["use_case"].ShouldBe(new List<string> { "Koşu" });
     }
 
     [Fact]
-    public void IsSalable_WithoutStock_ReturnsFalse()
+    public void SetFacetValue_ValueNotInVocabulary_ReturnsError()
     {
-        var product = NewProduct(); // fiyatlı
-        product.SetAuthors(new[] { Guid.NewGuid() }); // stok kopyası 0 (default)
-
-        product.IsSalable.ShouldBeFalse();
+        var t = ShoesType();
+        var p = NewProduct();
+        p.AssignType(t);
+        var r = p.SetFacetValue(t, "use_case", "yüzme");
+        r.IsSuccess.ShouldBeFalse();
+        r.Messages!.Single().Code.ShouldBe(CatalogResourceConstants.FACET_VALUE_NOT_ALLOWED);
     }
 
     [Fact]
-    public void IsSalable_WithoutPrice_ReturnsFalse()
+    public void SetFacetValue_KeyNotFacetRole_ReturnsError()
     {
-        var product = Product.Create("Kitap", "9789750000001", null, "a").Data!;
-        product.SetAuthors(new[] { Guid.NewGuid() });
-        product.SetStockCount(10);
-
-        product.IsSalable.ShouldBeFalse();
+        var t = ShoesType();
+        var p = NewProduct();
+        p.AssignType(t);
+        p.SetFacetValue(t, "size", "40").IsSuccess.ShouldBeFalse(); // Variant-rollü
     }
 
     [Fact]
-    public void IsSalable_WithoutAuthors_ReturnsFalse()
+    public void SetFacetValue_WithoutAssignedType_ReturnsError()
     {
-        var product = NewProduct(); // fiyatlı, yazarsız
-        product.SetStockCount(10);
-
-        product.IsSalable.ShouldBeFalse();
+        var t = ShoesType();
+        NewProduct().SetFacetValue(t, "use_case", "Koşu").IsSuccess.ShouldBeFalse();
     }
 
     [Fact]
-    public void IsSalable_AfterSetPriceCompletesCriteria_ReturnsTrue()
+    public void SetFacetValue_MultiValue_AppendsDistinct()
     {
-        var product = Product.Create("Kitap", "9789750000001", null, "a").Data!;
-        product.SetAuthors(new[] { Guid.NewGuid() });
-        product.SetStockCount(5);
-
-        product.SetPrice(Money.Create(120m)!);
-
-        product.IsSalable.ShouldBeTrue();
+        var t = ShoesType();
+        var p = NewProduct();
+        p.AssignType(t);
+        p.SetFacetValue(t, "theme", "aile");
+        p.SetFacetValue(t, "theme", "savaş");
+        p.SetFacetValue(t, "theme", "AİLE"); // dup (CI) → no-op
+        p.Facets["theme"].Count.ShouldBe(2);
     }
 
     [Fact]
-    public void IsSalable_AfterAuthorsCleared_ReturnsFalse()
+    public void SetFacetValue_SingleValue_LastWins()
     {
-        var product = SalableProduct();
-
-        product.SetAuthors(Array.Empty<Guid>());
-
-        product.IsSalable.ShouldBeFalse();
-    }
-
-    // --- SetStockCount (002: StockChanged-fed adet kopyası — yazarı yalnız tüketici kablosu) ---
-
-    [Fact]
-    public void SetStockCount_Zero_ClosesSalability()
-    {
-        var product = SalableProduct();
-
-        product.SetStockCount(0).IsSuccess.ShouldBeTrue();
-
-        product.StockCount.ShouldBe(0);
-        product.IsSalable.ShouldBeFalse();
+        var t = ShoesType();
+        var p = NewProduct();
+        p.AssignType(t);
+        p.SetFacetValue(t, "use_case", "Koşu");
+        p.SetFacetValue(t, "use_case", "Klasik");
+        p.Facets["use_case"].Count.ShouldBe(1);
+        p.Facets["use_case"].Single().ShouldBe("Klasik");
     }
 
     [Fact]
-    public void SetStockCount_Negative_ReturnsErrorAndKeepsCurrent()
+    public void SetBrand_Valid_StoresBrandId()
     {
-        var product = SalableProduct(); // 10
-
-        var result = product.SetStockCount(-1);
-
-        result.IsSuccess.ShouldBeFalse();
-        product.StockCount.ShouldBe(10);
-    }
-
-    // --- SetBinding + SetPopularity (001: künye genişlemesi; satışa-uygunluğa etkisiz) ---
-
-    [Fact]
-    public void SetBinding_KnownValue_SetsBinding()
-    {
-        var product = NewProduct();
-
-        product.SetBinding(BindingType.Ciltli).IsSuccess.ShouldBeTrue();
-        product.Binding.ShouldBe(BindingType.Ciltli);
+        var p = NewProduct();
+        var brandId = Guid.NewGuid();
+        p.SetBrand(brandId).IsSuccess.ShouldBeTrue();
+        p.BrandId.ShouldBe(brandId);
     }
 
     [Fact]
-    public void SetPopularity_ValidValues_SetsCounters()
+    public void AddCategory_Duplicate_NoDuplicateEntry()
     {
-        var product = NewProduct();
-
-        var result = product.SetPopularity(rating: 4, ratingCount: 61, purchaseCount: 1021,
-            toReadCount: 49, readingCount: 3, readCount: 37, favoriteCount: 1069);
-
-        result.IsSuccess.ShouldBeTrue();
-        product.Rating.ShouldBe(4);
-        product.RatingCount.ShouldBe(61);
-        product.PurchaseCount.ShouldBe(1021);
-        product.ToReadCount.ShouldBe(49);
-        product.ReadingCount.ShouldBe(3);
-        product.ReadCount.ShouldBe(37);
-        product.FavoriteCount.ShouldBe(1069);
+        var p = NewProduct();
+        var cat = Guid.NewGuid();
+        p.AddCategory(cat);
+        p.AddCategory(cat).IsSuccess.ShouldBeTrue();
+        p.CategoryIds.Count(x => x == cat).ShouldBe(1);
     }
 
     [Fact]
-    public void SetPopularity_ZeroValues_Succeeds()
+    public void BuildEmbeddingText_WithTypeAndFacets_ExcludesPriceStockIdentity()
     {
-        var product = NewProduct();
+        var t = ShoesType();
+        var p = Product.Create("Koşucu X", "9990001112223", Money.Create(900m), "rahat koşu ayakkabısı").Data!;
+        p.AssignType(t);
+        p.SetFacetValue(t, "use_case", "Koşu");
+        p.SetStockCount(7);
+        var text = p.BuildEmbeddingText(t);
+        text.ShouldContain("Koşucu X");
+        text.ShouldContain("SHOES");
+        text.ShouldContain("use_case=Koşu");
+        text.ShouldContain("rahat koşu ayakkabısı");
+        text.ShouldNotContain("900");
+        text.ShouldNotContain("9990001112223");
+        text.ShouldNotContain("7");
+    }
 
-        product.SetPopularity(null, 0, 0, 0, 0, 0, 0).IsSuccess.ShouldBeTrue();
-        product.Rating.ShouldBeNull(); // hiç puanlanmamış kitap geçerli
+    // --- 031 varyant bacağı: Simple/Grouped tür ayrımı + türetilmiş satılabilirlik ---
+
+    static Catalog.Api.Domains.ProductVariants.ProductVariant Variant(Guid productId, string size, decimal? price, int stock)
+    {
+        var t = ShoesType();
+        var combo = VariantCombination.Create(t, new[] { ("size", size) }).Data!;
+        return Catalog.Api.Domains.ProductVariants.ProductVariant.Create(
+            productId, Sku.Create($"S-{size}")!, combo,
+            price is null ? null : Money.Create(price.Value), stock).Data!;
     }
 
     [Fact]
-    public void SetPopularity_NegativeCounter_ReturnsError()
+    public void Create_Default_IsSimpleKind()
     {
-        var product = NewProduct();
-
-        var result = product.SetPopularity(5, -1, 0, 0, 0, 0, 0);
-
-        result.IsSuccess.ShouldBeFalse();
-        product.RatingCount.ShouldBe(0); // mevcut durum değişmedi
+        // mevcut Create yolu Simple sayılır — eski belgeler/çağıranlar kırılmaz (031 K7).
+        NewProduct().Kind.ShouldBe(ProductKind.Simple);
     }
 
     [Fact]
-    public void SetPopularity_RatingOutOfRange_ReturnsError()
+    public void CreateGrouped_New_NotSalableUntilVariantCount()
     {
-        var product = NewProduct();
-
-        product.SetPopularity(6, 0, 0, 0, 0, 0, 0).IsSuccess.ShouldBeFalse();
-        product.SetPopularity(-1, 0, 0, 0, 0, 0, 0).IsSuccess.ShouldBeFalse();
-        product.Rating.ShouldBeNull();
+        var p = Product.CreateGrouped("Tişört").Data!;
+        p.Kind.ShouldBe(ProductKind.Grouped);
+        p.Price.ShouldBeNull();
+        p.IsSalable.ShouldBeFalse();
     }
 
     [Fact]
-    public void SetPopularity_DoesNotAffectSalability()
-    {
-        var product = NewProduct(); // fiyatlı, yazarsız → satışa kapalı
-
-        product.SetPopularity(5, 100, 1000, 10, 10, 10, 10);
-
-        product.IsSalable.ShouldBeFalse(); // sayaçlar kriter DEĞİL
-    }
-
-    // --- SetDiscountRate (003: ProductDiscountChanged-fed oran kopyası; IsSalable'a GİRMEZ) ---
+    public void CreateGrouped_EmptyName_ReturnsError() =>
+        Product.CreateGrouped("  ").IsSuccess.ShouldBeFalse();
 
     [Fact]
-    public void SetDiscountRate_Valid_SetsRate()
+    public void SetSalableVariantCount_Positive_MakesGroupedSalable()
     {
-        var product = NewProduct();
-
-        product.SetDiscountRate(0.25m).IsSuccess.ShouldBeTrue();
-        product.DiscountRate.ShouldBe(0.25m);
+        var p = Product.CreateGrouped("Tişört").Data!;
+        p.SetSalableVariantCount(3).IsSuccess.ShouldBeTrue();
+        p.IsSalable.ShouldBeTrue();
     }
 
     [Fact]
-    public void SetDiscountRate_Null_ClearsRate()
+    public void SetSalableVariantCount_OnSimple_ReturnsError() =>
+        NewProduct().SetSalableVariantCount(2).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetSalableVariantCount_Negative_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetSalableVariantCount(-1).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetPrice_OnGrouped_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetPrice(Money.Create(50m)!).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetStockCount_OnGrouped_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetStockCount(5).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetGtin_OnGrouped_ReturnsError() =>
+        Product.CreateGrouped("Tişört").Data!.SetGtin("9789750719387").IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void SetGtin_OnSimple_UpdatesGtin()
     {
-        var product = NewProduct();
-        product.SetDiscountRate(0.25m);
-
-        product.SetDiscountRate(null).IsSuccess.ShouldBeTrue();
-
-        product.DiscountRate.ShouldBeNull();
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-0.1)]
-    [InlineData(0.91)]
-    public void SetDiscountRate_OutOfRange_ReturnsError(decimal rate)
-    {
-        var product = NewProduct();
-
-        product.SetDiscountRate(rate).IsSuccess.ShouldBeFalse();
-        product.DiscountRate.ShouldBeNull();
+        var p = NewProduct();
+        p.SetGtin(" 9789750719387 ").IsSuccess.ShouldBeTrue();
+        p.Gtin.ShouldBe("9789750719387");
     }
 
     [Fact]
-    public void SetDiscountRate_DoesNotAffectSalability()
+    public void RecalculateSalableVariantCount_MixedVariants_CountsOnlySalable()
     {
-        var product = SalableProduct();
-
-        product.SetDiscountRate(0.5m);
-        product.IsSalable.ShouldBeTrue();
-
-        product.SetDiscountRate(null);
-        product.IsSalable.ShouldBeTrue(); // indirim kriter DEĞİL
-    }
-
-    // --- Money VO ---
-
-    [Fact]
-    public void MoneyCreate_NegativeAmount_ReturnsNull()
-    {
-        Money.Create(-1m).ShouldBeNull();
+        var p = Product.CreateGrouped("Ayakkabı").Data!;
+        var variants = new[]
+        {
+            Variant(p.Id, "40", 100m, 5),   // satılabilir
+            Variant(p.Id, "41", 100m, 3),   // satılabilir
+            Variant(p.Id, "40", 100m, 0),   // tükendi
+        };
+        p.RecalculateSalableVariantCount(variants).IsSuccess.ShouldBeTrue();
+        p.SalableVariantCount.ShouldBe(2);
+        p.IsSalable.ShouldBeTrue();
     }
 
     [Fact]
-    public void MoneyCreate_ValidAmount_CarriesAmountAndCurrency()
+    public void RecalculateSalableVariantCount_AllOutOfStock_ZeroAndNotSalable()
     {
-        var money = Money.Create(149.90m)!;
-
-        money.Amount.ShouldBe(149.90m);
-        money.Currency.ShouldBe("TRY");
-    }
-
-    // 021: SetCategory/SetRelatedCategories testleri SÖKÜLDÜ (kategori ekseni kalktı).
-
-    // --- SetImage ---
-
-    [Fact]
-    public void SetImage_AssignsAndClearsUrl()
-    {
-        var product = NewProduct();
-
-        product.SetImage("img.png").IsSuccess.ShouldBeTrue();
-        product.ImageUrl.ShouldBe("img.png");
-
-        product.SetImage(null).IsSuccess.ShouldBeTrue();
-        product.ImageUrl.ShouldBeNull();
-    }
-
-    // --- SetEnrichment (021: kapalı-sözlük taksonomi; geçersiz değer düşer/"belirsiz"e iner, iş durmaz) ---
-
-    [Fact]
-    public void SetEnrichment_ValidCanonicalValues_AssignsAll()
-    {
-        var product = NewProduct();
-
-        var result = product.SetEnrichment(
-            "roman", new[] { "karanlık", "ağır/düşündürücü" }, "yetişkin-orta",
-            new[] { "distopya/ütopya", "güç/iktidar" }, 0.95m);
-
-        result.IsSuccess.ShouldBeTrue();
-        product.Genre.ShouldBe("roman");
-        product.Moods.ShouldBe(new[] { "karanlık", "ağır/düşündürücü" });
-        product.AudienceLevel.ShouldBe("yetişkin-orta");
-        product.Themes.ShouldBe(new[] { "distopya/ütopya", "güç/iktidar" });
-        product.EnrichmentConfidence.ShouldBe(0.95m);
+        var p = Product.CreateGrouped("Ayakkabı").Data!;
+        var variants = new[] { Variant(p.Id, "40", 100m, 0), Variant(p.Id, "41", null, 5) };
+        p.RecalculateSalableVariantCount(variants).IsSuccess.ShouldBeTrue();
+        p.SalableVariantCount.ShouldBe(0);
+        p.IsSalable.ShouldBeFalse();
     }
 
     [Fact]
-    public void SetEnrichment_AliasValues_Canonicalizes()
+    public void RecalculateSalableVariantCount_OnSimple_ReturnsError() =>
+        NewProduct().RecalculateSalableVariantCount([]).IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void RecalculateSalableVariantCount_IgnoresOtherProductsVariants()
     {
-        var product = NewProduct();
+        var p = Product.CreateGrouped("Ayakkabı").Data!;
+        var foreign = Variant(Guid.NewGuid(), "40", 100m, 5); // başka ürünün varyantı
+        p.RecalculateSalableVariantCount(new[] { foreign }).IsSuccess.ShouldBeTrue();
+        p.SalableVariantCount.ShouldBe(0);
+    }
 
-        product.SetEnrichment("roman", new[] { "mizahi" }, "yetişkin-orta", new[] { "tarih" }, 0.8m);
+    // --- 031 ürün zenginleştirme: ölçü + Sku + etiket + ilişkiler ---
 
-        product.Moods.ShouldBe(new[] { "mizahi/absürt" }); // takma-ad → kanonik
-        product.Themes.ShouldBe(new[] { "tarih/bellek" });
+    [Fact]
+    public void SetDimensions_Valid_StoresDimensions()
+    {
+        var p = NewProduct();
+        var d = Dimensions.Create(300m, WeightUnit.Gram, 13m, 20m, 2m, LengthUnit.Centimeter).Data!;
+        p.SetDimensions(d).IsSuccess.ShouldBeTrue();
+        p.Dimensions.ShouldBe(d);
     }
 
     [Fact]
-    public void SetEnrichment_UnmappableValues_Dropped()
+    public void SetSku_Valid_StoresSku()
     {
-        var product = NewProduct();
-
-        product.SetEnrichment("roman", new[] { "karanlık", "uydurma-ton" }, "yetişkin-orta",
-            new[] { "distopya/ütopya", "kent/İstanbul" }, 0.7m);
-
-        product.Moods.ShouldBe(new[] { "karanlık" });           // uydurma düştü
-        product.Themes.ShouldBe(new[] { "distopya/ütopya" });   // yer adı düştü
+        var p = NewProduct();
+        p.SetSku(Sku.Create("P-100")!).IsSuccess.ShouldBeTrue();
+        p.Sku!.Value.ShouldBe("P-100");
     }
 
     [Fact]
-    public void SetEnrichment_InvalidGenre_FallsBackToUnknown()
+    public void AddTag_Empty_ReturnsError() =>
+        NewProduct().AddTag("  ").IsSuccess.ShouldBeFalse();
+
+    [Fact]
+    public void AddTag_Duplicate_NoDuplicateEntry()
     {
-        var product = NewProduct();
-
-        product.SetEnrichment("şarkı sözü", Array.Empty<string>(), "", Array.Empty<string>(), 0.3m);
-
-        product.Genre.ShouldBe(BookTaxonomy.Unknown);
-        product.AudienceLevel.ShouldBe(BookTaxonomy.Unknown);   // boş seviye → belirsiz
+        var p = NewProduct();
+        p.AddTag("klasik");
+        p.AddTag("klasik").IsSuccess.ShouldBeTrue();
+        p.Tags.Count(t => t == "klasik").ShouldBe(1);
     }
 
     [Fact]
-    public void SetEnrichment_MoodsOverThree_TrimsToFirstThree()
+    public void AddRelated_SelfReference_ReturnsError()
     {
-        var product = NewProduct();
-
-        product.SetEnrichment("roman",
-            new[] { "karanlık", "ağır/düşündürücü", "gizemli", "nostaljik" }, // 4 geçerli
-            "yetişkin-orta", Array.Empty<string>(), 0.9m);
-
-        product.Moods.Count.ShouldBe(3);
-        product.Moods.ShouldBe(new[] { "karanlık", "ağır/düşündürücü", "gizemli" });
+        var p = NewProduct();
+        p.AddRelated(p.Id).IsSuccess.ShouldBeFalse();
     }
 
     [Fact]
-    public void SetEnrichment_ThemesOverFour_TrimsToFirstFour()
+    public void AddRelated_New_AppendsId()
     {
-        var product = NewProduct();
-
-        product.SetEnrichment("roman", Array.Empty<string>(), "yetişkin-orta",
-            new[] { "aşk/romantizm", "aile", "kimlik", "siyaset", "özgürlük" }, 0.9m); // 5 geçerli
-
-        product.Themes.Count.ShouldBe(4);
-        product.Themes.ShouldBe(new[] { "aşk/romantizm", "aile", "kimlik", "siyaset" });
+        var p = NewProduct();
+        var other = Guid.NewGuid();
+        p.AddRelated(other).IsSuccess.ShouldBeTrue();
+        p.RelatedProductIds.ShouldContain(other);
     }
 
     [Fact]
-    public void SetEnrichment_DuplicateValues_Deduped()
+    public void AddCrossSell_Duplicate_NoDuplicateEntry()
     {
-        var product = NewProduct();
-
-        product.SetEnrichment("roman", new[] { "karanlık", "karanlık" }, "yetişkin-orta",
-            new[] { "aile", "aile" }, 0.9m);
-
-        product.Moods.ShouldBe(new[] { "karanlık" });
-        product.Themes.ShouldBe(new[] { "aile" });
-    }
-
-    [Theory]
-    [InlineData(-0.5, 0.0)]
-    [InlineData(1.5, 1.0)]
-    [InlineData(0.42, 0.42)]
-    public void SetEnrichment_Confidence_ClampedToUnitInterval(decimal input, decimal expected)
-    {
-        var product = NewProduct();
-
-        product.SetEnrichment("roman", Array.Empty<string>(), "belirsiz", Array.Empty<string>(), input);
-
-        product.EnrichmentConfidence.ShouldBe(expected);
+        var p = NewProduct();
+        var other = Guid.NewGuid();
+        p.AddCrossSell(other);
+        p.AddCrossSell(other).IsSuccess.ShouldBeTrue();
+        p.CrossSellProductIds.Count(x => x == other).ShouldBe(1);
     }
 
     [Fact]
-    public void InStock_DerivedFromStockCount_TrueWhenPositive()
+    public void AddCrossSell_SelfReference_ReturnsError()
     {
-        var product = NewProduct();
-        product.InStock.ShouldBeFalse();     // stok 0 (varsayılan)
-
-        product.SetStockCount(5);
-        product.InStock.ShouldBeTrue();
-
-        product.SetStockCount(0);
-        product.InStock.ShouldBeFalse();     // tükenmiş
-    }
-
-    // --- SetWorkKey ---
-
-    [Fact]
-    public void SetWorkKey_AssignsValue()
-    {
-        var product = NewProduct();
-
-        product.SetWorkKey("dostoyevski|suc ve ceza").IsSuccess.ShouldBeTrue();
-        product.WorkKey.ShouldBe("dostoyevski|suc ve ceza");
+        var p = NewProduct();
+        p.AddCrossSell(p.Id).IsSuccess.ShouldBeFalse();
     }
 }

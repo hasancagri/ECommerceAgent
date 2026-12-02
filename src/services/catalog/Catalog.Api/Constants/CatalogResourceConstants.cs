@@ -34,4 +34,41 @@ public static class CatalogResourceConstants
     // 095: kapalı kategori ağacı seed guard'ı — alt kategori adı ağaç-global unique varsayımı
     // ihlalinde seed deterministik hata verir (sessiz çift kayıt üretmez).
     public static readonly string CATEGORY_TREE_CONFLICT = "CATALOG_CATEGORY_TREE_CONFLICT";
+
+    // 030: generik keşif modeli — tip şeması + facet kanonikleştirme guard'ları.
+    public static readonly string PRODUCT_TYPE_NAME_REQUIRED = "CATALOG_PRODUCT_TYPE_NAME_REQUIRED";
+    public static readonly string ATTRIBUTE_KEY_REQUIRED = "CATALOG_ATTRIBUTE_KEY_REQUIRED";
+    public static readonly string ATTRIBUTE_DEFINITION_DUPLICATE = "CATALOG_ATTRIBUTE_DEFINITION_DUPLICATE";
+    public static readonly string ALIAS_TARGET_NOT_IN_VOCABULARY = "CATALOG_ALIAS_TARGET_NOT_IN_VOCABULARY";
+    public static readonly string PRODUCT_TYPE_NOT_ASSIGNED = "CATALOG_PRODUCT_TYPE_NOT_ASSIGNED";
+    public static readonly string FACET_ATTRIBUTE_NOT_IN_SCHEMA = "CATALOG_FACET_ATTRIBUTE_NOT_IN_SCHEMA";
+    public static readonly string FACET_VALUE_NOT_ALLOWED = "CATALOG_FACET_VALUE_NOT_ALLOWED";
+    public static readonly string BRAND_NAME_REQUIRED = "CATALOG_BRAND_NAME_REQUIRED";
+    public static readonly string CATEGORY_NAME_REQUIRED = "CATALOG_CATEGORY_NAME_REQUIRED";
+    public static readonly string CATEGORY_SELF_PARENT = "CATALOG_CATEGORY_SELF_PARENT";
+
+    // 031: varyant bacağı — Simple/Grouped tür guard'ları + şema-kanonik kombinasyon.
+    public static readonly string PRODUCT_PRICE_ON_GROUPED = "CATALOG_PRODUCT_PRICE_ON_GROUPED";
+    public static readonly string PRODUCT_STOCK_ON_GROUPED = "CATALOG_PRODUCT_STOCK_ON_GROUPED";
+    public static readonly string PRODUCT_GTIN_ON_GROUPED = "CATALOG_PRODUCT_GTIN_ON_GROUPED";
+    public static readonly string PRODUCT_VARIANT_COUNT_ON_SIMPLE = "CATALOG_PRODUCT_VARIANT_COUNT_ON_SIMPLE";
+    public static readonly string VARIANT_COMBINATION_EMPTY = "CATALOG_VARIANT_COMBINATION_EMPTY";
+    public static readonly string VARIANT_COMBINATION_DUPLICATE = "CATALOG_VARIANT_COMBINATION_DUPLICATE";
+    public static readonly string VARIANT_ATTRIBUTE_NOT_IN_SCHEMA = "CATALOG_VARIANT_ATTRIBUTE_NOT_IN_SCHEMA";
+    public static readonly string VARIANT_VALUE_NOT_ALLOWED = "CATALOG_VARIANT_VALUE_NOT_ALLOWED";
+
+    // 031: ürün zenginleştirme guard'ları (ölçü/etiket/ilişki).
+    public static readonly string DIMENSION_NEGATIVE = "CATALOG_DIMENSION_NEGATIVE";
+    public static readonly string TAG_REQUIRED = "CATALOG_TAG_REQUIRED";
+    public static readonly string SELF_RELATION = "CATALOG_SELF_RELATION";
+
+    // 031: katalog ticari altyapı (fiyat listesi / vergi / medya / para birimi).
+    public static readonly string PRICELIST_NAME_REQUIRED = "CATALOG_PRICELIST_NAME_REQUIRED";
+    public static readonly string PRICELIST_VALUE_INVALID = "CATALOG_PRICELIST_VALUE_INVALID";
+    public static readonly string PRICELIST_DATE_RANGE_INVALID = "CATALOG_PRICELIST_DATE_RANGE_INVALID";
+    public static readonly string TAX_CATEGORY_NAME_REQUIRED = "CATALOG_TAX_CATEGORY_NAME_REQUIRED";
+    public static readonly string MEDIA_FILE_NAME_REQUIRED = "CATALOG_MEDIA_FILE_NAME_REQUIRED";
+    public static readonly string MEDIA_CONTENT_TYPE_REQUIRED = "CATALOG_MEDIA_CONTENT_TYPE_REQUIRED";
+    public static readonly string CURRENCY_CODE_REQUIRED = "CATALOG_CURRENCY_CODE_REQUIRED";
+    public static readonly string CURRENCY_RATE_INVALID = "CATALOG_CURRENCY_RATE_INVALID";
 }

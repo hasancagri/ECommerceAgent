@@ -38,6 +38,7 @@ söküldü, REST first-party'de yeniden açılacak). Dijital (PDF) pivot: stok c
 - **Satın-alma kanıtı Confirm'de yayılır.** `OrderCompleted` yalnız Confirmed pivotunda; idempotent.
 - **Stok yok (dijital pivot).** Ürün PDF — tükenme/rezervasyon kavramı yok; ödeme sonucu tek karar noktası.
 - **Koreografi (092).** Checkout merkezi saga değil event zinciri; her tüketim idempotent (durum-guard'lı), teknik hata Wolverine retry→DLQ.
+- **Sevkiyat modeli uykuda (031 — fiziki dönüş hazırlığı).** `Shipment` (kalem yalnız gönderim öncesi; gönderildi→teslim sıralı yaşam döngüsü) + `ShippingMethod` domain katmanında durur `(Shipment.Create, Shipment.MarkShipped)`; sipariş-sevkiyat kablosu kargo dilimiyle gelir.
 
 ## Sınır (bu BC'nin dokunmadığı)
 

@@ -34,8 +34,13 @@ okuyanda hesaplanır). (003, dönüş — eski Discount 095'te sökülmüştü, 
 - **Üründe ≤1 etkin indirim; son-gelen-kazanır.** Karar seçim helper'ında `(CampaignSelection.ResolveActiveRate)` — aggregate diğer kampanyaları bilmez.
 - **Fiyat ezilmez.** İndirimli fiyat hiçbir yerde saklanmaz; Catalog kopyası yalnız ORAN taşır, okuyan hesaplar.
 - **Satışa-uygunluğa etkisiz.** İndirim IsSalable kriterine girmez (Catalog kuralı).
+- **Zengin indirim modeli uykuda (031 — Campaign'in YANINDA).** `Discount` (yüzde/sabit + hedef tipi +
+  üst sınır + kupon + kullanım limiti) + son-başlayan-kazanır seçimi domain katmanında durur
+  `(Discount.CalculateDiscount, DiscountSelection.SelectWinner)`; yayıncı/kablo YOK — hangi modelin
+  yaşayacağına yürürlük-süreci dilimi karar verir (Campaign kablosu bozulmaz).
 
 ## Sınır (bu BC'nin dokunmadığı)
 
 Liste fiyatı/künye (Catalog), stok (Stock), sipariş tutarı hesabı (checkout bağlantısı sonraki dilim).
-Kupon/sepet-indirim kavramı yok — yalnız ürün kampanyası.
+Sepet-indirim UYGULAMASI yok — Campaign yalnız ürün kampanyası; zengin Discount modeli kupon/sipariş
+hedeflerini taşır ama henüz hiçbir akışa bağlı değil.

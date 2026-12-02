@@ -26,4 +26,11 @@ public static class OrderResourceConstants
 
     // 093 PG pivotu: ödeme yolu söküldü, yeni pay-by-link kontratı gelene dek start_payment kapalı.
     public static readonly string PAYMENT_DISABLED = "PAYMENT_DISABLED";
+
+    // 031: sevkiyat (Shipment/ShippingMethod) guard'ları.
+    public static readonly string SHIPMENT_ALREADY_SHIPPED = "ORDER_SHIPMENT_ALREADY_SHIPPED";
+    public static readonly string SHIPMENT_NOT_SHIPPED = "ORDER_SHIPMENT_NOT_SHIPPED";
+    public static readonly string SHIPMENT_EMPTY = "ORDER_SHIPMENT_EMPTY";
+    public static readonly string SHIPMENT_QUANTITY_INVALID = "ORDER_SHIPMENT_QUANTITY_INVALID";
+    public static readonly string SHIPPING_METHOD_NAME_REQUIRED = "ORDER_SHIPPING_METHOD_NAME_REQUIRED";
 }

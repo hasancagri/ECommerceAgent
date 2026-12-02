@@ -46,15 +46,13 @@ public sealed class SemanticSearchQueries(
     }
 
     // Yapısal jsonb pre-filter (search_books SQL predicate'leriyle aynı anlam). Stok kopyası StockCount,
-    // indirim kopyası DiscountRate (003), fiyat Price.Amount, sayfa PageCount. Verilmeyen kısıt atlanır.
+    // indirim kopyası DiscountRate (003), fiyat Price.Amount. Verilmeyen kısıt atlanır (030: sayfa düştü).
     private static void AppendFilters(StringBuilder where, SemanticFilter f, List<object> args)
     {
         if (f.OnlyInStock) where.Append(" AND (p.data->>'StockCount')::int > 0");
         if (f.OnlyDiscounted) where.Append(" AND (p.data->>'DiscountRate') IS NOT NULL");
         if (f.MinPrice is { } min) where.Append($" AND (p.data->'Price'->>'Amount')::numeric >= {Param(args, min)}");
         if (f.MaxPrice is { } max) where.Append($" AND (p.data->'Price'->>'Amount')::numeric <= {Param(args, max)}");
-        if (f.MinPageCount is { } pmin) where.Append($" AND (p.data->>'PageCount')::int >= {Param(args, pmin)}");
-        if (f.MaxPageCount is { } pmax) where.Append($" AND (p.data->>'PageCount')::int <= {Param(args, pmax)}");
     }
 
     private static string Param(List<object> args, object value)
@@ -82,8 +80,7 @@ public sealed class SemanticSearchQueries(
 // SemanticIntent lexical'e yönlendirir). ScoutAgent BookSearchFilters'tan FilterInterpreter'la türetir.
 public sealed record SemanticFilter(
     bool OnlyInStock = false, bool OnlyDiscounted = false,
-    decimal? MinPrice = null, decimal? MaxPrice = null,
-    int? MinPageCount = null, int? MaxPageCount = null)
+    decimal? MinPrice = null, decimal? MaxPrice = null)
 {
     public static readonly SemanticFilter None = new();
 }

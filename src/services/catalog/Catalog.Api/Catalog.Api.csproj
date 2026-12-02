@@ -8,6 +8,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- 032: tip şeması artefaktı (insan-onaylı sözlük) — seeder açılışta okur. -->
+        <Content Update="Domains/ProductTypes/product-type-schemas.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
         <!-- 004: admin Excel import (xlsx okuma). -->
         <PackageReference Include="ClosedXML" />
         <PackageReference Include="Grpc.AspNetCore" />

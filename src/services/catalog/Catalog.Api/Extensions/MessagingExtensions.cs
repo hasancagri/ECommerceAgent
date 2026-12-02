@@ -71,7 +71,13 @@ public static class MessagingExtensions
                 e.ExchangeType = ExchangeType.Fanout;
                 e.BindQueue(RabbitMqConstants.StockChanged.Queues.Catalog);
             });
-            opts.ListenToRabbitQueue(RabbitMqConstants.StockChanged.Queues.Catalog);
+            // 032 TUZAK: import 63.8k StockChanged'i tek seferde döker — tek dinleyici ~3 msg/sn
+            // (her mesaj ürün dokümanı + BM25 index yazar) → RabbitMQ 30dk ack-timeout'u kanalı
+            // keser (PRECONDITION_FAILED), crashloop. Paralel dinleyici + sınırlı prefetch şart;
+            // farklı ProductId'ler çakışmaz (mutlak-değer set, idempotent).
+            opts.ListenToRabbitQueue(RabbitMqConstants.StockChanged.Queues.Catalog)
+                .ListenerCount(5)
+                .PreFetchCount(50);
 
             // 003: Tüketici — Discount 'ProductDiscountChanged' → Product.DiscountRate kopyası.
             // Binding'i TÜKETİCİ kurar; hatada uniform retry→error-queue policy'si (DLQ — 088).

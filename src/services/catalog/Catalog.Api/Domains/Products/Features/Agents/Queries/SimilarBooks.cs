@@ -12,9 +12,10 @@ public static class SimilarBooks
 {
     public record Query(Guid ProductId, int Count);
 
+    // 030: PageCount düştü (kitap-DNA); yazar/yayınevi/tür/ton facet'ten dolar.
     public record BookItem(Guid Id, string Title, string Authors, decimal? Price, bool IsSalable,
         bool InStock, string? CoverUrl, string? Publisher, string? Isbn, string Genre, IReadOnlyList<string> Moods,
-        int? PageCount, decimal? DiscountRate);   // kart gösterimi (indirimli = Price*(1-rate))
+        decimal? DiscountRate);   // kart gösterimi (indirimli = Price*(1-rate))
 
     public class Response
     {
@@ -35,24 +36,13 @@ public static class SimilarBooks
             if (similar.Count == 0)
                 return FeatureObjectResultModel<Response>.Ok(new Response());
 
-            // Yazar + yayınevi adları — tek sorguda (Id → ad; SearchBooks deseni).
-            var authorIds = similar.SelectMany(p => p.AuthorIds).Distinct().ToList();
-            var authorNameById = authorIds.Count > 0
-                ? (await session.Query<Author>().Where(a => authorIds.Contains(a.Id)).ToListAsync(ct))
-                    .ToDictionary(a => a.Id, a => a.Name)
-                : new Dictionary<Guid, string>();
-            var publisherIds = similar.Select(p => p.PublisherId).Where(id => id != Guid.Empty).Distinct().ToList();
-            var publisherNameById = publisherIds.Count > 0
-                ? (await session.Query<Publisher>().Where(p => publisherIds.Contains(p.Id)).ToListAsync(ct))
-                    .ToDictionary(p => p.Id, p => p.Name)
-                : new Dictionary<Guid, string>();
-
             var items = similar.Select(p => new BookItem(
                 p.Id, p.Name,
-                string.Join(", ", p.AuthorIds.Select(id => authorNameById.GetValueOrDefault(id)).Where(n => n is not null)),
+                string.Join(", ", p.GetFacetValues("author")),
                 p.Price?.Amount, p.IsSalable, p.InStock, p.ImageUrl,
-                publisherNameById.GetValueOrDefault(p.PublisherId), p.Gtin,
-                p.Genre, p.Moods.ToList(), p.PageCount, p.DiscountRate)).ToList();
+                p.GetFacetValues("marka").FirstOrDefault(), p.Gtin,
+                p.GetFacetValues("genre").FirstOrDefault() ?? string.Empty,
+                p.GetFacetValues("mood"), p.DiscountRate)).ToList();
 
             return FeatureObjectResultModel<Response>.Ok(new Response { Items = items, Total = items.Count });
         }

@@ -14,6 +14,12 @@ public class StockConsumers
             ?? throw new InvalidOperationException(
                 $"StockChanged işlenemedi: ürün katalogda yok (ProductId={evt.ProductId}).");
 
+        // 032: Grouped'ın ürün-düzeyi stok kopyası YOK (satılabilirlik varyanttan — 031 kuralı).
+        // Stock BC her ProductAdded'a kayıt açtığı için Grouped'a da StockChanged gelir; bu anomali
+        // değil bilinçli NO-OP — fırlatılırsa 6.8k mesaj retry merdivenini tıkar (canlıda yaşandı).
+        if (product.Kind == ProductKind.Grouped)
+            return;
+
         var result = product.SetStockCount(evt.OnHand);
         if (!result.IsSuccess)
             throw new InvalidOperationException(

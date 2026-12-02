@@ -68,8 +68,15 @@ public sealed class EmbeddingBackfillWorker(
         if (products.Count == 0)
             return 0;
 
+        // 030: generik kompozisyon — tip adı şemadan (id→ad; küçük belge seti, tick başına bir sorgu).
+        var typeNameById = (await session.Query<Catalog.Api.Domains.ProductTypes.ProductType>()
+                .ToListAsync(ct))
+            .ToDictionary(t => t.Id, t => t.Name);
         var inputs = products
-            .Select(p => EmbeddingText.Build(p.Name, p.Description, p.Genre, p.Moods, p.Themes))
+            .Select(p => EmbeddingText.Build(
+                p.Name,
+                p.ProductTypeId is { } tid ? typeNameById.GetValueOrDefault(tid) : null,
+                p.Facets, p.Description))
             .ToList();
 
         var embeddings = await clientFactory.Generator.GenerateAsync(inputs, cancellationToken: ct);
